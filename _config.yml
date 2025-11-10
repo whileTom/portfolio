@@ -21,9 +21,9 @@ resume-external: true
 resume-url: https://docs.google.com/document/d/1WsgqbPqCGC0CY1Sfn_DsnsvJpt4ymAMn/edit?usp=share_link&ouid=109001764676907050853&rtpof=true&sd=true
 
 # The base hostname & protocol for your site.
-url: "https://decentralvision.github.io" 
+url: "https://closedcircuit.enterprises" 
 # The subpath of your site, e.g. /blog
-baseurl: "/portfolio"
+baseurl: ""
 
 permalink: /:title/
 
