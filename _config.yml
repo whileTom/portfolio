@@ -18,7 +18,7 @@ dark-theme: true
 # and specify source (external or local).
 resume: true
 resume-external: true
-resume-url: https://docs.google.com/document/d/1WsgqbPqCGC0CY1Sfn_DsnsvJpt4ymAMn/edit?usp=share_link&ouid=109001764676907050853&rtpof=true&sd=true
+resume-url: https://docs.google.com/document/d/1WQvZ7FwswIWG4xKzVi0hFaUNa5ocPhSK/edit?usp=sharing&ouid=109001764676907050853&rtpof=true&sd=true
 
 # The base hostname & protocol for your site.
 url: "https://closedloop.enterprises" 
@@ -37,8 +37,8 @@ disqus:
 
 # if you don't have any of social below, comment the line
 # facebook: myfacebook
-twitter: dcntrl_vsn
-instagram: decentral.vision
+# twitter: dcntrl_vsn
+# instagram: decentral.vision
 linkedin: tombkunkel
 github: decentralvision
 email: tombkunkel@gmail.com
