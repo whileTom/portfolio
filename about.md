@@ -2,7 +2,7 @@
 title: About
 layout: page
 ---
-![Profile Image]({% if site.external-image %}{{ site.picture }}{% else %}{{ site.url }}/{{ site.picture }}{% endif %})
+![Profile Image]({% if site.external-image %}{{ site.picture }}{% else %}{{ site.picture | relative_url }}{% endif %})
 
 <p>As a highly motivated Full-Stack Web Developer, I bring a wealth of technical expertise and a passion for delivering innovative solutions. With a solid foundation in JavaScript, Python, Ruby, and their respective frameworks, as well as proficiency in Shopify and Square, I am confident in my ability to tackle complex web development projects.</p>
 

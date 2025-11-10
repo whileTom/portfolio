@@ -23,7 +23,7 @@ resume-url: https://docs.google.com/document/d/1WsgqbPqCGC0CY1Sfn_DsnsvJpt4ymAMn
 # The base hostname & protocol for your site.
 url: "https://decentralvision.github.io" 
 # The subpath of your site, e.g. /blog
-baseurl: "/portfolio/"
+baseurl: "/portfolio"
 
 permalink: /:title/
 

@@ -5,7 +5,7 @@ date: 2019-05-20 22:10
 tag: 
 - ruby
 - nokogiri
-- cli 
+- cli
 image: /assets/images/ruby.png
 headerImage: true
 projects: true
@@ -15,8 +15,7 @@ category: project
 author: tomkunkel
 externalLink: false
 ---
-
-![Screenshot](/assets/images/stock-info-screenshot.png)
+![Screenshot]({{ "/assets/images/stock-info-screenshot.png" | relative_url }})
 
 Video Demo - Stock Info - [Demo](https://youtu.be/2Iv1WiB7D-Q). This video demo goes through a demo of the stock-info Ruby gem. The gem uses another Ruby gem called Nokogiri to scrape a website called finviz.com for data on stock.
 

@@ -15,8 +15,7 @@ category: project
 author: tomkunkel
 externalLink: false
 ---
-
-![Screenshot](/assets/images/clearfund-screenshot.png)
+![Screenshot]({{ "/assets/images/clearfund-screenshot.png" | relative_url }})
 
 Video Demo - Clearfund - [Demo](https://youtu.be/on8pdVFjldM). This video demo runs through some of the basic features of clearfund. 
 
