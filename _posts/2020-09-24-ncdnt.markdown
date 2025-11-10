@@ -10,7 +10,7 @@ tag:
 - bootstrap
 - javascript
 - jquery
-image: /assets/images/rails.png
+image: assets/images/rails.png
 headerImage: true
 projects: true
 hidden: true # don't count this post in blog pagination
@@ -19,8 +19,7 @@ category: project
 author: tomkunkel
 externalLink: false
 ---
-
-![Screenshot](/assets/images/NCDNT-screenshot.png)
+![Screenshot]({{ "/assets/images/NCDNT-screenshot.png" | relative_url }})
 
 The main feature of this project is an API. The oversimplified interface demonstrated in the following video is only an example of a possible method for interacting with the API.
 
@@ -38,4 +37,3 @@ Made with:
 ---
 
 [Check it out](https://github.com/decentralvision/ncdnt) 
-
