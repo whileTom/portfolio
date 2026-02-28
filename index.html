@@ -1671,12 +1671,12 @@
       if (!gl) { console.warn('[particles] No WebGL'); return; }
 
       /* -- Config (antigravity.google defaults) -- */
-      var DENSITY = 200;
-      var PARTICLE_SCALE = 3.0; /* Bumped from 0.5 (antigravity default) for visibility as hero bg */
-      var RING_RADIUS_BASE = 0.2;
-      var RING_WIDTH = 0.05;
-      var RING_WIDTH2 = 0.015;
-      var RING_DISPLACEMENT = 0.15;
+      var DENSITY = 100;
+      var PARTICLE_SCALE = 2.0;
+      var RING_RADIUS_BASE = 0.35;
+      var RING_WIDTH = 0.09;
+      var RING_WIDTH2 = 0.03;
+      var RING_DISPLACEMENT = 0.2;
       var COLOR1 = [113/255, 137/255, 255/255]; // #7189ff
       var COLOR2 = [48/255, 116/255, 249/255];  // #3074f9
       var COLOR3 = [0, 0, 0];                    // #000000
@@ -1961,7 +1961,7 @@
         gl.uniform1f(uPixelRatio, pixelRatio);
         /* Dynamic scale computed in resize(), set initial here */
         gl.uniform1f(uParticleScale, PARTICLE_SCALE);
-        gl.uniform1f(uAlpha, 1.0);
+        gl.uniform1f(uAlpha, 0.7);
         gl.uniform2f(uRingPos, -99.0, -99.0);
         gl.uniform2f(uRez, canvas.width, canvas.height);
 
