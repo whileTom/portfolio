@@ -257,11 +257,35 @@
       font-weight: 600;
       font-size: 0.95rem;
     }
-    .nav-logo-canvas {
-      width: 36px;
+    .nav-mobius {
+      width: 42px;
       height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.25));
+      position: relative;
+      transform: scale(1.1);
+    }
+    .nav-mobius .mring {
+      --mc1: #22d3ee;
+      --mc2: #0e7490;
+      position: absolute;
+      width: 38px;
+      height: 16px;
+      border-radius: 100% 100% 60% 100%;
+      box-sizing: border-box;
+      margin-top: -3.5px;
+      background: radial-gradient(ellipse at 18px 8px, transparent calc(9px), var(--mc1) calc(9px + 1.5px));
+    }
+    .nav-mobius .mring:nth-child(2) {
+      --mc1: #0e7490;
+      --mc2: #22d3ee;
+      margin-top: 5px;
+      border-radius: 60% 100% 100% 100%;
+    }
+    .nav-mobius .mring:nth-child(3) {
+      clip-path: polygon(0 0, 50% 0, 50% 100%, 0% 100%);
     }
     .nav-links {
       display: flex;
@@ -1085,7 +1109,7 @@
   <nav id="nav">
     <div class="nav-inner">
       <a href="#" class="nav-brand">
-        <canvas id="nav-mobius" class="nav-logo-canvas" width="72" height="48"></canvas>
+        <div class="nav-mobius"><div class="mring"></div><div class="mring"></div><div class="mring"></div></div>
         <span>Closed Loop</span>
       </a>
       <ul class="nav-links">
@@ -1557,63 +1581,6 @@
         setTimeout(function() { loader.remove(); }, 1000);
       }
     });
-
-    /* ===== NAV MOBIUS STRIP ===== */
-    (function() {
-      var c = document.getElementById('nav-mobius');
-      if (!c) return;
-      var ctx = c.getContext('2d');
-      var W = c.width, H = c.height;
-      var cx = W/2, cy = H/2;
-      var R = 16, hw = 7, angle = 0;
-      var uN = 50, vN = 4;
-
-      function mob(u, v) {
-        var x = (R + v*Math.cos(u/2))*Math.cos(u);
-        var y = (R + v*Math.cos(u/2))*Math.sin(u);
-        var z = v*Math.sin(u/2);
-        return [x,y,z];
-      }
-      function rY(p,a) { var c=Math.cos(a),s=Math.sin(a); return [p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c]; }
-      function rX(p,a) { var c=Math.cos(a),s=Math.sin(a); return [p[0],p[1]*c-p[2]*s,p[1]*s+p[2]*c]; }
-      function proj(p) { var d=120,s=d/(d+p[2]); return [cx+p[0]*s,cy+p[1]*s,p[2]]; }
-
-      function draw() {
-        ctx.clearRect(0,0,W,H);
-        angle += 0.008;
-        var qs = [];
-        for (var i=0;i<uN;i++) {
-          var u0=(i/uN)*Math.PI*2, u1=((i+1)/uN)*Math.PI*2;
-          for (var j=0;j<vN;j++) {
-            var v0=-hw+(j/vN)*hw*2, v1=-hw+((j+1)/vN)*hw*2;
-            var p=[mob(u0,v0),mob(u1,v0),mob(u1,v1),mob(u0,v1)];
-            for(var k=0;k<4;k++) p[k]=rX(rY(p[k],angle),0.35);
-            var e1=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]];
-            var e2=[p[3][0]-p[0][0],p[3][1]-p[0][1],p[3][2]-p[0][2]];
-            var nz=e1[0]*e2[1]-e1[1]*e2[0];
-            var nl=Math.sqrt((e1[1]*e2[2]-e1[2]*e2[1])**2+(e1[2]*e2[0]-e1[0]*e2[2])**2+nz*nz)||1;
-            var l=Math.abs(nz/nl)*0.7+0.3;
-            var az=(p[0][2]+p[1][2]+p[2][2]+p[3][2])/4;
-            var pp=p.map(proj);
-            qs.push({pts:pp,z:az,l:l});
-          }
-        }
-        qs.sort(function(a,b){return b.z-a.z;});
-        for(var i=0;i<qs.length;i++){
-          var q=qs[i],l=q.l;
-          ctx.beginPath();
-          ctx.moveTo(q.pts[0][0],q.pts[0][1]);
-          ctx.lineTo(q.pts[1][0],q.pts[1][1]);
-          ctx.lineTo(q.pts[2][0],q.pts[2][1]);
-          ctx.lineTo(q.pts[3][0],q.pts[3][1]);
-          ctx.closePath();
-          ctx.fillStyle='rgba('+Math.round(34*l*0.4)+','+Math.round(211*l*0.85)+','+Math.round(238*l)+',0.85)';
-          ctx.fill();
-        }
-        requestAnimationFrame(draw);
-      }
-      draw();
-    })();
 
     /* ===== TYPEWRITER ===== */
     (function() {
