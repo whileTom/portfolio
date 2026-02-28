@@ -413,7 +413,7 @@
     .hero-title {
       font-family: var(--font-display);
       font-size: clamp(2.5rem, 5.5vw, 4rem);
-      line-height: 1.3;
+      line-height: 1.35;
       margin-bottom: 1.25rem;
     }
     .hero-title em {
@@ -1646,74 +1646,196 @@
       reveals.forEach(function(el) { observer.observe(el); });
     })();
 
-    /* ===== HERO PARTICLES ===== */
+    /* ===== HERO PARTICLES (grid fabric with mouse distortion) ===== */
     (function() {
       var canvas = document.getElementById('heroParticles');
       if (!canvas) return;
       var ctx = canvas.getContext('2d');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var particles = [];
-      var count = 60;
-      var colors = [
-        'rgba(34, 211, 238, ',   // accent cyan
-        'rgba(167, 139, 250, ',  // gold/purple
-        'rgba(237, 240, 247, ',  // fg white
-      ];
+      var mouseX = -9999, mouseY = -9999;
+      var smoothMouseX = -9999, smoothMouseY = -9999;
+      var isHovering = false;
+      var hoverProgress = 0;
+      var ringRadius = 100;
+      var ringWidth = 50;
+      var displacement = 30;
+      var springStiffness = 0.03;
+      var damping = 0.9;
+      var spacing = 36;
+      var baseRadius = 1.3;
+      var w, h;
+
+      // Colors matching site palette
+      var color1 = [34, 211, 238];   // accent cyan (rest)
+      var color2 = [167, 139, 250];  // purple (mid velocity)
+      var color3 = [237, 240, 247];  // white (high velocity)
 
       function resize() {
         var rect = canvas.parentElement.getBoundingClientRect();
-        canvas.width = rect.width * devicePixelRatio;
-        canvas.height = rect.height * devicePixelRatio;
-        canvas.style.width = rect.width + 'px';
-        canvas.style.height = rect.height + 'px';
-        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+        w = rect.width;
+        h = rect.height;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initGrid();
       }
 
-      function spawn() {
-        var rect = canvas.parentElement.getBoundingClientRect();
+      function initGrid() {
         particles = [];
-        for (var i = 0; i < count; i++) {
-          var colorBase = colors[Math.floor(Math.random() * colors.length)];
-          particles.push({
-            x: Math.random() * rect.width,
-            y: Math.random() * rect.height,
-            r: 1.2 + Math.random() * 2.2,
-            vx: (Math.random() - 0.5) * 0.3,
-            vy: -0.15 - Math.random() * 0.25,
-            opacity: 0.15 + Math.random() * 0.35,
-            color: colorBase,
-          });
+        var cols = Math.ceil(w / spacing) + 2;
+        var rows = Math.ceil(h / spacing) + 2;
+        var offsetX = (w - (cols - 1) * spacing) / 2;
+        var offsetY = (h - (rows - 1) * spacing) / 2;
+        for (var row = 0; row < rows; row++) {
+          for (var col = 0; col < cols; col++) {
+            var refX = offsetX + col * spacing + (Math.random() - 0.5) * 8;
+            var refY = offsetY + row * spacing + (Math.random() - 0.5) * 8;
+            particles.push({
+              refX: refX, refY: refY,
+              x: refX, y: refY,
+              vx: 0, vy: 0,
+              seed: Math.random(),
+              life: Math.random() * 6.28
+            });
+          }
         }
       }
 
+      function smoothstep(edge0, edge1, x) {
+        var t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
       function draw() {
-        var rect = canvas.parentElement.getBoundingClientRect();
-        var w = rect.width;
-        var h = rect.height;
         ctx.clearRect(0, 0, w, h);
 
-        for (var i = 0; i < particles.length; i++) {
+        // Smooth mouse tracking (lerp toward actual mouse)
+        smoothMouseX += (mouseX - smoothMouseX) * 0.08;
+        smoothMouseY += (mouseY - smoothMouseY) * 0.08;
+
+        // Smooth hover transition
+        var hoverTarget = isHovering ? 1 : 0;
+        hoverProgress += (hoverTarget - hoverProgress) * 0.05;
+
+        var mx = smoothMouseX;
+        var my = smoothMouseY;
+        var n = particles.length;
+
+        for (var i = 0; i < n; i++) {
           var p = particles[i];
+
+          // Distance from smoothed mouse to particle home
+          var dx = p.refX - mx;
+          var dy = p.refY - my;
+          var distToMouse = Math.sqrt(dx * dx + dy * dy);
+
+          // Ring-shaped displacement
+          var totalRing = ringRadius + ringWidth;
+          if (hoverProgress > 0.01 && distToMouse < totalRing) {
+            var ringDist = Math.abs(distToMouse - ringRadius);
+            var ringStrength = (1 - smoothstep(0, ringWidth, ringDist)) * hoverProgress;
+            var angle = Math.atan2(dy, dx);
+            var push = ringStrength * displacement;
+
+            // Inner repulsion (close to cursor center)
+            var innerPush = smoothstep(ringRadius * 0.6, 0, distToMouse) * displacement * 0.4 * hoverProgress;
+
+            var targetX = p.refX + Math.cos(angle) * (push + innerPush);
+            var targetY = p.refY + Math.sin(angle) * (push + innerPush);
+            p.vx += (targetX - p.x) * 0.06;
+            p.vy += (targetY - p.y) * 0.06;
+          } else {
+            // Spring back to home
+            p.vx += (p.refX - p.x) * springStiffness;
+            p.vy += (p.refY - p.y) * springStiffness;
+          }
+
+          p.vx *= damping;
+          p.vy *= damping;
           p.x += p.vx;
           p.y += p.vy;
 
-          // wrap around edges
-          if (p.y < -10) p.y = h + 10;
-          if (p.x < -10) p.x = w + 10;
-          if (p.x > w + 10) p.x = -10;
+          // How far displaced from home
+          var offX = p.x - p.refX;
+          var offY = p.y - p.refY;
+          var distFromHome = Math.sqrt(offX * offX + offY * offY);
+
+          // Velocity as 0-1 for color blend
+          var speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          var velocity = Math.min(1, speed / 2.5);
+
+          // --- Opacity model (matching antigravity.google dark theme) ---
+          // Base: very faint at rest (lifecycle pulse gives subtle shimmer)
+          p.life += 0.008 + p.seed * 0.004;
+          var lifecycle = Math.sin(p.life) * 0.5 + 0.5; // 0-1 pulse
+          var baseAlpha = 0.06 + lifecycle * 0.08;
+
+          // Proximity fade: very close to mouse = invisible
+          var proximityFade = smoothstep(30, ringRadius * 0.7, distToMouse);
+
+          // Distance fade: far from mouse = dim (only matters when hovering)
+          var distanceFade = 1 - smoothstep(ringRadius, totalRing * 1.8, distToMouse) * 0.6 * hoverProgress;
+
+          // Disturbed boost: displaced particles get brighter
+          var disturbBoost = smoothstep(0, 15, distFromHome) * 0.45;
+
+          var alpha = (baseAlpha + disturbBoost) * proximityFade * distanceFade;
+
+          // Scale: small at rest, grow when disturbed
+          var scaleBoost = smoothstep(0, 18, distFromHome) * 1.0;
+          var r = baseRadius + scaleBoost;
+
+          // Color: cyan at rest, purple when moving, white at high speed
+          var cr, cg, cb;
+          if (velocity < 0.5) {
+            var t = velocity * 2;
+            cr = color1[0] + (color2[0] - color1[0]) * t;
+            cg = color1[1] + (color2[1] - color1[1]) * t;
+            cb = color1[2] + (color2[2] - color1[2]) * t;
+          } else {
+            var t = (velocity - 0.5) * 2;
+            cr = color2[0] + (color3[0] - color2[0]) * t;
+            cg = color2[1] + (color3[1] - color2[1]) * t;
+            cb = color2[2] + (color3[2] - color2[2]) * t;
+          }
+
+          if (alpha < 0.01) continue;
 
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.color + p.opacity + ')';
+          ctx.arc(p.x, p.y, r, 0, 6.2832);
+          ctx.fillStyle = 'rgba(' + (cr|0) + ',' + (cg|0) + ',' + (cb|0) + ',' + Math.min(1, alpha) + ')';
           ctx.fill();
         }
 
         requestAnimationFrame(draw);
       }
 
+      var hero = canvas.parentElement;
+      hero.addEventListener('mousemove', function(e) {
+        var rect = hero.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+        mouseY = e.clientY - rect.top;
+        isHovering = true;
+      });
+      hero.addEventListener('mouseleave', function() {
+        isHovering = false;
+      });
+      hero.addEventListener('touchmove', function(e) {
+        var rect = hero.getBoundingClientRect();
+        mouseX = e.touches[0].clientX - rect.left;
+        mouseY = e.touches[0].clientY - rect.top;
+        isHovering = true;
+      }, { passive: true });
+      hero.addEventListener('touchend', function() {
+        isHovering = false;
+      });
+
       resize();
-      spawn();
       draw();
-      window.addEventListener('resize', function() { resize(); spawn(); });
+      window.addEventListener('resize', resize);
     })();
 
     /* ===== NAV SCROLL STATE ===== */
