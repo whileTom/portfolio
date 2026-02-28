@@ -603,6 +603,39 @@
       .freelance-grid { grid-template-columns: 1fr; }
     }
 
+    /* Card thumbnails */
+    .card-thumb {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 0.75rem;
+      opacity: 0.85;
+      transition: opacity 0.3s;
+    }
+    .freelance-card:hover .card-thumb,
+    .pro-card:hover .card-thumb { opacity: 1; }
+    .freelance-card .card-thumb { height: 100px; }
+    .card-links {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .card-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .card-links a:hover { color: var(--accent-hover); }
+    .card-links svg { width: 12px; height: 12px; }
+
     /* ===== 4. ABOUT ===== */
     .about { padding: 7rem 0; }
     .about-grid {
@@ -610,6 +643,25 @@
       grid-template-columns: 1fr 1fr;
       gap: 4rem;
       align-items: start;
+    }
+    .about-photo-row {
+      display: flex;
+      gap: 2rem;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+    .about-photo {
+      width: 140px;
+      height: 170px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+      .about-photo-row { flex-direction: column; align-items: center; }
+      .about-photo { width: 120px; height: 150px; }
     }
     .about-bio p {
       color: var(--fg-muted);
@@ -1088,6 +1140,7 @@
       <h3 class="pro-label reveal">Freelance &amp; Earlier Work</h3>
       <div class="freelance-grid">
         <div class="freelance-card reveal">
+          <img src="assets/images/grailssf-screenshot.png" alt="Grails SF screenshot" class="card-thumb" loading="lazy">
           <h5>Grails SF</h5>
           <p>Shoe consignment platform. Multi-channel sync across Shopify, Square, and PostgreSQL with role-based UI.</p>
           <div class="card-tech"><span>Flask</span><span>React</span><span>PostgreSQL</span></div>
@@ -1128,14 +1181,68 @@
           <div class="card-tech"><span>Webflow</span><span>Web3</span><span>JavaScript</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.1s;">
+          <img src="assets/images/NCDNT-screenshot.png" alt="NCDNT screenshot" class="card-thumb" loading="lazy">
           <h5>NCDNT</h5>
           <p>Crime reporting API platform with structured data intake.</p>
           <div class="card-tech"><span>Ruby on Rails</span><span>SQLite</span></div>
+          <div class="card-links">
+            <a href="https://github.com/decentralvision/ncdnt" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </a>
+            <a href="https://youtu.be/HnT_v9fv7Qc" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 13,8 5,13"/></svg>
+              Demo
+            </a>
+          </div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.05s;">
+          <img src="assets/images/clearfund-screenshot.png" alt="Clearfund screenshot" class="card-thumb" loading="lazy">
           <h5>Clearfund</h5>
           <p>Decentralized charity funding platform.</p>
-          <div class="card-tech"><span>Ruby on Rails</span></div>
+          <div class="card-tech"><span>Ruby on Rails</span><span>SQLite</span></div>
+          <div class="card-links">
+            <a href="https://github.com/decentralvision/clearfund" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </a>
+            <a href="https://youtu.be/on8pdVFjldM" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 13,8 5,13"/></svg>
+              Demo
+            </a>
+          </div>
+        </div>
+        <div class="freelance-card reveal" style="transition-delay: 0.1s;">
+          <img src="assets/images/whistle-screenshot.png" alt="Whistle screenshot" class="card-thumb" loading="lazy">
+          <h5>Whistle</h5>
+          <p>Immutable crime reporting platform with map-based visualization of reports.</p>
+          <div class="card-tech"><span>Sinatra</span><span>Ruby</span><span>MySQL</span></div>
+          <div class="card-links">
+            <a href="https://github.com/decentralvision/whistle" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </a>
+            <a href="https://youtu.be/ryzBVDvhwj4" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 13,8 5,13"/></svg>
+              Demo
+            </a>
+          </div>
+        </div>
+        <div class="freelance-card reveal" style="transition-delay: 0.15s;">
+          <img src="assets/images/stock-info-screenshot.png" alt="Stock Info screenshot" class="card-thumb" loading="lazy">
+          <h5>Stock Info</h5>
+          <p>Ruby gem for web scraping stock data from finviz.com using Nokogiri. CLI interface for trending stocks.</p>
+          <div class="card-tech"><span>Ruby</span><span>Nokogiri</span><span>CLI</span></div>
+          <div class="card-links">
+            <a href="https://github.com/decentralvision/stock-info" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </a>
+            <a href="https://youtu.be/2Iv1WiB7D-Q" target="_blank" rel="noopener">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 13,8 5,13"/></svg>
+              Demo
+            </a>
+          </div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.1s;">
           <h5>React &amp; Node Dev</h5>
@@ -1162,7 +1269,10 @@
       </div>
       <div class="about-grid">
         <div class="about-bio reveal">
-          <p>I'm <strong>Tom Kunkel</strong>, a senior software engineer with 10+ years of experience building production systems across healthcare, finance, and enterprise SaaS.</p>
+          <div class="about-photo-row">
+            <img src="assets/images/profile.png" alt="Tom Kunkel" class="about-photo" loading="lazy">
+            <p>I'm <strong>Tom Kunkel</strong>, a senior software engineer with 10+ years of experience building production systems across healthcare, finance, and enterprise SaaS.</p>
+          </div>
           <p>I studied <strong>Environmental Science and Computer Science at Harvard</strong> (2011-2014), then attended the Flatiron School to sharpen my full-stack engineering skills.</p>
           <p>Today I run <strong>Closed Circuit Software</strong> from Spokane, WA -- building <strong>Zimu Health</strong> full-time while shipping freelance and consulting projects. I care about clean architecture, reliable systems, and solving hard problems with pragmatic code.</p>
         </div>
