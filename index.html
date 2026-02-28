@@ -1670,10 +1670,9 @@
             || canvas.getContext('experimental-webgl', {alpha: true, premultipliedAlpha: false});
       if (!gl) { console.warn('[particles] No WebGL'); return; }
 
-      /* -- Config (from antigravity.google morphing particle system) -- */
+      /* -- Config (from antigravity.google hero particle system) -- */
       var DENSITY = 100;
       var PARTICLE_SCALE = 2.0;
-      var DIST_RADIUS = 0.15;  /* spring influence radius (original line 4188) */
       var COLOR1 = [113/255, 137/255, 255/255]; // #7189ff
       var COLOR2 = [48/255, 116/255, 249/255];  // #3074f9
       var COLOR3 = [0, 0, 0];                    // #000000
@@ -1687,11 +1686,11 @@
       var particles = [];
       var posArr, posBuf, program;
       var uTime, uAspect, uPixelRatio, uParticleScale, uRingPos, uRez, uAlpha;
-      var uColor1, uColor2, uColor3, uIsHovering, uMousePos;
+      var uColor1, uColor2, uColor3;
 
       /* ------------------------------------------------------------------ */
-      /* Vertex shader: faithful to original morphing vertex (lines 4248-4289) */
-      /* Two noise layers: low-freq always + high-freq cursor-gated         */
+      /* Vertex shader: noise displacement only (hero sim lines 4436-4453)  */
+      /* Ring/scale handled in JS simulation. This just warps positions.    */
       /* ------------------------------------------------------------------ */
       var VERT = [
         'precision highp float;',
@@ -1701,8 +1700,6 @@
         'uniform float uParticleScale;',
         'uniform float uPixelRatio;',
         'uniform float uTime;',
-        'uniform float uIsHovering;',
-        'uniform vec2 uMousePos;',
         '',
         'varying float vScale;',
         'varying vec2 vLocalPos;',
@@ -1761,88 +1758,32 @@
         '',
         'void main() {',
         '  vec2 pos = aPos.xy;',
-        '  float velocity = aPos.w;',
+        '  float time = uTime * 0.5;',
         '',
-        '  /* === Hero simulation displacement (original lines 4436-4453) === */',
+        '  /* Noise displacement (hero sim lines 4436-4453, on refPos) */',
+        '  /* Mid-scale noise (freq 4x, amp 0.03) */',
+        '  float n1 = snoise(vec3(pos * 4.0 + vec2(88.494, 32.44), time * 0.35));',
+        '  float n2 = snoise(vec3(pos * 4.0 + vec2(50.904, 120.95), time * 0.35));',
+        '  pos.x += n1 * 0.03;',
+        '  pos.y += n2 * 0.03;',
         '',
-        '  /* Mid-scale noise: the PRIMARY warp (freq 4x, amp 0.03) */',
-        '  float nD1 = snoise(vec3(pos * 4.0 + vec2(88.494, 32.44), uTime * 0.175));',
-        '  float nD2 = snoise(vec3(pos * 4.0 + vec2(50.904, 120.95), uTime * 0.175));',
-        '  pos.x += nD1 * 0.03;',
-        '  pos.y += nD2 * 0.03;',
+        '  /* Close-scale noise (freq 20x, amp 0.005) */',
+        '  float n3 = snoise(vec3(pos * 20.0 + vec2(18.49, 72.97), time * 0.5));',
+        '  float n4 = snoise(vec3(pos * 20.0 + vec2(50.90, 120.95), time * 0.5));',
+        '  pos.x += n3 * 0.005;',
+        '  pos.y += n4 * 0.005;',
         '',
-        '  /* Close-scale noise: fine detail (freq 20x, amp 0.005) */',
-        '  float nD3 = snoise(vec3(pos * 20.0 + vec2(18.49, 72.97), uTime * 0.25));',
-        '  float nD4 = snoise(vec3(pos * 20.0 + vec2(50.90, 120.95), uTime * 0.25));',
-        '  pos.x += nD3 * 0.005;',
-        '  pos.y += nD4 * 0.005;',
-        '',
-        '  /* Sin/cos wave: flowing pattern (original lines 4452-4453) */',
-        '  float waveT = uTime * 0.5;',
-        '  pos.x += sin(pos.x * 20.0 + waveT * 4.0) * 0.015;',
-        '  pos.y += cos(pos.y * 20.0 + waveT * 3.0) * 0.015;',
-        '',
-        '  /* === Morphing vertex noise overlay (original lines 4255-4274) === */',
-        '',
-        '  /* Low-freq noise: always on, fabric baseline (freq 0.5x, amp 0.02) */',
-        '  float nX2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 45.0));',
-        '  float nY2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 87.0));',
-        '  pos.x += nX2 * 0.02;',
-        '  pos.y += nY2 * 0.02;',
-        '',
-        '  /* === Ring cursor interaction (hero sim lines 4416-4455) === */',
-        '',
-        '  /* Aspect-corrected distance for circular ring */',
-        '  vec2 toMouse = pos - uMousePos;',
-        '  float ringDist = length(vec2(toMouse.x / uAspect, toMouse.y));',
-        '  float rNoise0 = snoise(vec3(pos * 0.2 + vec2(18.49, 72.97), uTime * 0.25));',
-        '  float ringDist1 = ringDist + rNoise0 * 0.005;',
-        '',
-        '  /* Ring parameters (original: radius=0.2, width=0.05, width2=0.015) */',
-        '  float rR = 0.2;',
-        '  float rW = 0.05;',
-        '  float rW2 = 0.015;',
-        '',
-        '  /* Wide ring band (drives scale glow) */',
-        '  float rt = smoothstep(rR - rW * 2.0, rR, ringDist)',
-        '           - smoothstep(rR, rR + rW, ringDist1);',
-        '  /* Narrow ring band (drives displacement) */',
-        '  float rt2 = smoothstep(rR - rW2 * 2.0, rR, ringDist)',
-        '            - smoothstep(rR, rR + rW2, ringDist1);',
-        '  /* Inside ring fill */',
-        '  float rt3 = smoothstep(rR + rW2, rR, ringDist);',
-        '',
-        '  rt = pow(rt, 2.0);',
-        '  rt2 = pow(rt2, 3.0);',
-        '',
-        '  /* Composite ring scale (original lines 4428-4433) */',
-        '  float ringT = rt + rt2 * 3.0 + rt3 * 0.4;',
-        '  ringT += snoise(vec3(pos * 30.0 + vec2(11.49, 12.97), uTime * 0.25)) * rt3 * 0.5;',
-        '  float rNS = snoise(vec3(pos * 2.0 + vec2(18.49, 72.97), uTime * 0.25));',
-        '  ringT += pow((rNS + 1.5) * 0.5, 2.0) * 0.6;',
-        '',
-        '  /* Ring displacement: push particles on narrow band away (line 4455) */',
-        '  vec2 pushDir = (ringDist > 0.001) ? normalize(toMouse) : vec2(0.0);',
-        '  pos += pushDir * pow(max(rt2, 0.0), 0.75) * 0.15 * uIsHovering;',
-        '',
-        '  /* High-freq noise amplified near cursor */',
-        '  float nX = snoise(vec3(pos * 10.0, uTime * 0.2 + 100.0));',
-        '  float nY = snoise(vec3(pos * 10.0, uTime * 0.2));',
-        '  float cursorNoise = smoothstep(0.4, 0.0, ringDist) * uIsHovering;',
-        '  pos.x += nX * 0.02 * cursorNoise;',
-        '  pos.y += nY * 0.02 * cursorNoise;',
+        '  /* Sin/cos wave (lines 4452-4453) */',
+        '  pos.x += sin(pos.x * 20.0 + time * 4.0) * 0.02;',
+        '  pos.y += cos(pos.y * 20.0 + time * 3.0) * 0.02;',
         '',
         '  vScale = aPos.z;',
-        '  /* Ring scale boost gated by hover (original lines 4461-4464) */',
-        '  vScale += ringT * uIsHovering * 0.4;',
-        '',
         '  vLocalPos = pos;',
         '  gl_Position = vec4(pos.x / uAspect, pos.y, 0.0, 1.0);',
         '  vScreenPos = gl_Position.xy;',
         '',
-        '  /* PointSize with minScale base (original line 4284-4287) */',
-        '  float minScale = 0.25;',
-        '  gl_PointSize = ((vScale * 7.0) * (uPixelRatio * 0.5) * uParticleScale) + (minScale * uPixelRatio);',
+        '  /* PointSize: hero = vScale * 7 * (dpr * 0.5) * particleScale */',
+        '  gl_PointSize = (vScale * 7.0) * (uPixelRatio * 0.5) * uParticleScale;',
         '}'
       ].join('\n');
 
@@ -2085,17 +2026,12 @@
         uColor1 = gl.getUniformLocation(program, 'uColor1');
         uColor2 = gl.getUniformLocation(program, 'uColor2');
         uColor3 = gl.getUniformLocation(program, 'uColor3');
-        uIsHovering = gl.getUniformLocation(program, 'uIsHovering');
-        uMousePos = gl.getUniformLocation(program, 'uMousePos');
-
         gl.uniform3f(uColor1, COLOR1[0], COLOR1[1], COLOR1[2]);
         gl.uniform3f(uColor2, COLOR2[0], COLOR2[1], COLOR2[2]);
         gl.uniform3f(uColor3, COLOR3[0], COLOR3[1], COLOR3[2]);
         gl.uniform1f(uPixelRatio, pixelRatio);
-        /* Dynamic scale computed in resize(), set initial here */
         gl.uniform1f(uParticleScale, PARTICLE_SCALE);
         gl.uniform1f(uAlpha, 0.7);
-        gl.uniform1f(uIsHovering, 0.0);
         gl.uniform2f(uRingPos, -99.0, -99.0);
         gl.uniform2f(uRez, canvas.width, canvas.height);
 
@@ -2208,80 +2144,116 @@
         posArr = new Float32Array(particles.length * 4);
       }
 
+      /* -- Cheap pseudo-noise for JS simulation (ring edge detail + ambient scale) -- */
+      /* Not true simplex but fast enough for ring detection at 6000 particles/frame */
+      function cheapNoise(x, y, z) {
+        var n = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+        n = n - Math.floor(n);
+        return n * 2.0 - 1.0; /* -1..1 */
+      }
+
       /* ------------------------------------------------------------------ */
-      /* Simulation: faithful to original morphing system (lines 4169-4229) */
-      /* Lifecycle (fade in/out), spring toward ref, velocity from cursor.  */
-      /* Visual distortion comes from noise in vertex shader, not here.     */
+      /* Simulation: faithful to hero system (lines 4400-4477)              */
+      /* Ring detection, ring displacement, scale from ring + ambient noise */
+      /* Position accumulation with 0.8 decay and 0.25 blend               */
       /* ------------------------------------------------------------------ */
       function simulate() {
         time += 0.016;
 
-        /* Smooth mouse interpolation */
         smoothMX += (mouseNX - smoothMX) * 0.06;
         smoothMY += (mouseNY - smoothMY) * 0.06;
 
-        /* Smooth hover transition (original: gsap 0.5s power3.out) */
         var mouseOnPage = (mouseNX > -90);
         var hoverTarget = mouseOnPage ? 1.0 : 0.0;
         hoverProgress += (hoverTarget - hoverProgress) * 0.12;
 
-        var simTime = time * 0.5; /* original: uTime * .5 (line 4181) */
-        var CURSOR_RADIUS = 0.5;  /* radius for velocity/proximity */
+        var simTime = time * 0.5; /* line 4410: time = uTime * .5 */
+
+        /* Ring parameters (original defaults from line 4149) */
+        var ringRadius = 0.2;
+        var ringWidth = 0.05;
+        var ringWidth2 = 0.015;
+        var ringDisp = 0.15;
 
         for (var i = 0; i < particles.length; i++) {
           var p = particles[i];
-          var prevX = p.x, prevY = p.y;
 
-          /* -- Lifecycle (original lines 4182-4183) -- */
-          var lifeEnd = 3.0 + Math.sin(p.seed2 * 100.0) * 1.0;
-          var lifeTime = (p.seed * 100.0 + simTime) % lifeEnd;
+          /* line 4406-4407: read previous state */
+          var scale = p.scale;
+          var velocity = p.velocity;
 
-          /* Respawn when lifecycle resets (original lines 4203-4207) */
-          if (lifeTime < 0.01) {
-            p.x = p.refX;
-            p.y = p.refY;
-            prevX = p.refX;
-            prevY = p.refY;
-            p.scale = 0;
-          }
+          /* line 4411: curentPos = refPos (reference position) */
+          var cpX = p.refX;
+          var cpY = p.refY;
 
-          /* -- Spring toward reference (original lines 4190-4201) -- */
-          var toX = p.refX - p.x;
-          var toY = p.refY - p.y;
-          var dist = Math.sqrt(toX * toX + toY * toY);
-          var distStrength = sStep(DIST_RADIUS, 0.0, dist);
+          /* line 4413-4414: pos = pFrame.xy * 0.8 (decay accumulated state) */
+          var posX = p.x * 0.8;
+          var posY = p.y * 0.8;
 
-          if (dist > 0.005) {
-            var dirX = (toX / dist) * 0.01;
-            var dirY = (toY / dist) * 0.01;
-            p.x += dirX * distStrength;
-            p.y += dirY * distStrength;
-          }
+          /* line 4416: distance from refPos to cursor */
+          var dx = cpX - smoothMX;
+          var dy = cpY - smoothMY;
+          var dist = Math.sqrt(dx * dx + dy * dy);
 
-          /* -- Integration with 0.2 damping (original lines 4218-4221) -- */
-          var diffX = (p.x - prevX) * 0.2;
-          var diffY = (p.y - prevY) * 0.2;
-          p.x = prevX + diffX;
-          p.y = prevY + diffY;
+          /* line 4417-4418: noisy distance for ring edge organic feel */
+          var noise0 = cheapNoise(cpX * 0.2 + 18.49, cpY * 0.2 + 72.97, simTime * 0.5);
+          var dist1 = Math.sqrt(
+            (cpX + noise0 * 0.005 - smoothMX) * (cpX + noise0 * 0.005 - smoothMX) +
+            (cpY - smoothMY) * (cpY - smoothMY)
+          );
 
-          /* -- Distance to cursor (for velocity and scale boost) -- */
-          var cdx = p.x - smoothMX;
-          var cdy = p.y - smoothMY;
-          var cursorDist = Math.sqrt(cdx * cdx + cdy * cdy);
+          /* lines 4421-4423: ring band detection */
+          var t = sStep(ringRadius - ringWidth * 2, ringRadius, dist)
+                - sStep(ringRadius, ringRadius + ringWidth, dist1);
+          var t2 = sStep(ringRadius - ringWidth2 * 2, ringRadius, dist)
+                 - sStep(ringRadius, ringRadius + ringWidth2, dist1);
+          var t3 = sStep(ringRadius + ringWidth2, ringRadius, dist);
 
-          /* -- Scale: lifecycle curve (original lines 4209-4216) -- */
-          var targetScale = sStep(0.01, 0.5, lifeTime)
-                          - sStep(0.5, 1.0, lifeTime / lifeEnd);
-          /* Cursor scale boost (adapted: localized near cursor) */
-          var cursorProx = sStep(CURSOR_RADIUS, 0.0, cursorDist);
-          targetScale += cursorProx * 0.5 * hoverProgress;
-          var scaleDiff = (targetScale - p.scale) * 0.1;
-          p.scale += scaleDiff;
+          /* lines 4425-4426: power shaping */
+          t = t * t;                                     /* pow(t, 2) */
+          t2 = t2 * t2 * t2;                             /* pow(t2, 3) */
 
-          /* -- Velocity: cursor proximity (original line 4223, adapted) -- */
-          p.velocity = sStep(CURSOR_RADIUS, 0.001, cursorDist) * hoverProgress;
+          /* lines 4428-4430: composite ring scale */
+          t += t2 * 3.0;
+          t += t3 * 0.4;
+          t += cheapNoise(cpX * 30 + 11.49, cpY * 30 + 12.97, simTime * 0.5) * t3 * 0.5;
 
-          /* Pack: x, y, scale, velocity */
+          /* lines 4432-4433: ambient scale noise (always on, not hover-gated) */
+          var nS = cheapNoise(cpX * 2 + 18.49, cpY * 2 + 72.97, simTime * 0.5);
+          t += Math.pow((nS + 1.5) * 0.5, 2) * 0.6;
+
+          /* Gate ring bands by hover (only ring displacement + ring scale, not ambient) */
+          var tRing = t * hoverProgress;
+          /* But ambient base scale is always active */
+          var tAmbient = Math.pow((nS + 1.5) * 0.5, 2) * 0.6;
+          var tFinal = (t - tAmbient) * hoverProgress + tAmbient;
+
+          /* line 4455: ring displacement into accumulated pos */
+          /* pos -= (uRingPos - (curentPos + disp)) * pow(t2, .75) * ringDisp */
+          /* We skip disp here (noise disp is in vertex shader) */
+          var t2_75 = Math.pow(Math.max(t2, 0), 0.75);
+          posX -= (smoothMX - cpX) * t2_75 * ringDisp * hoverProgress;
+          posY -= (smoothMY - cpY) * t2_75 * ringDisp * hoverProgress;
+
+          /* lines 4462-4464: scale smoothing */
+          var scaleDiff = (tFinal - scale) * 0.2;
+          scale += scaleDiff;
+
+          /* line 4468: finalPos = curentPos + disp + (pos * .25) */
+          /* disp (noise displacement) is added in vertex shader */
+          var finalX = cpX + posX * 0.25;
+          var finalY = cpY + posY * 0.25;
+
+          /* lines 4470-4471: velocity from scale */
+          velocity *= 0.5;
+          velocity += scale * 0.25;
+
+          /* Store: p.x/p.y = finalPos (read back as pFrame.xy next frame) */
+          p.x = finalX;
+          p.y = finalY;
+          p.scale = scale;
+          p.velocity = velocity;
+
           var j = i * 4;
           posArr[j]     = p.x;
           posArr[j + 1] = p.y;
@@ -2298,9 +2270,7 @@
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform1f(uTime, time);
         gl.uniform1f(uAspect, aspect);
-        gl.uniform1f(uIsHovering, hoverProgress);
         gl.uniform2f(uRingPos, smoothMX, smoothMY);
-        gl.uniform2f(uMousePos, smoothMX, smoothMY);
         gl.uniform2f(uRez, canvas.width, canvas.height);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
