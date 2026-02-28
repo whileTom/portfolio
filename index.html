@@ -13,7 +13,7 @@
   <meta name="twitter:title" content="Tom Kunkel - Senior Software Engineer">
   <meta name="twitter:description" content="Senior software engineer and independent builder. Healthcare, AI, and enterprise software.">
   <link rel="canonical" href="https://closedloop.enterprises">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d13'/%3E%3Cpath d='M16 16 C16 11,12 7,8 10 C4 13,4 19,8 21 C12 23,16 19,16 16 C16 11,20 7,24 10 C28 13,28 19,24 21 C20 23,16 19,16 16Z' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d13'/%3E%3Cpath d='M16.5 12.5 C18 10,20.5 8.5,23 9.5 C26 10.5,28 13,27.5 16 C27 19,25 21,23 21.5' fill='rgba(34,211,238,0.5)' stroke='%2322d3ee' stroke-width='1.2'/%3E%3Cpath d='M15.5 19.5 C14 22,11.5 23.5,9 22.5 C6 21.5,4 19,4.5 16 C5 13,7 11,9 10.5' fill='rgba(34,211,238,0.5)' stroke='%2322d3ee' stroke-width='1.2'/%3E%3Cpath d='M9 10.5 C11 8,14 7,16.5 12.5' fill='rgba(34,211,238,0.2)' stroke='rgba(34,211,238,0.4)' stroke-width='0.8'/%3E%3Cpath d='M23 21.5 C21 24,18 25,15.5 19.5' fill='rgba(34,211,238,0.2)' stroke='rgba(34,211,238,0.4)' stroke-width='0.8'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -102,20 +102,42 @@
       align-items: center;
       gap: 1.5rem;
     }
-    .loader-infinity {
-      width: 120px;
-      height: 60px;
+    .loader-mobius {
+      width: 160px;
+      height: 90px;
       animation: loader-breathe 2s ease-in-out infinite;
+      filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.4));
     }
-    .loader-infinity path {
+    .loader-mobius .strip-back {
+      fill: rgba(34, 211, 238, 0.15);
+      stroke: rgba(34, 211, 238, 0.3);
+      stroke-width: 0.8;
+    }
+    .loader-mobius .strip-mid {
+      fill: rgba(34, 211, 238, 0.35);
+      stroke: rgba(34, 211, 238, 0.5);
+      stroke-width: 0.8;
+    }
+    .loader-mobius .strip-front {
+      fill: rgba(34, 211, 238, 0.7);
+      stroke: #22d3ee;
+      stroke-width: 1;
+    }
+    .loader-mobius .strip-highlight {
+      fill: none;
+      stroke: #67e8f9;
+      stroke-width: 0.6;
+      stroke-linecap: round;
+      opacity: 0.9;
+    }
+    .loader-mobius .strip-draw {
       fill: none;
       stroke: #22d3ee;
-      stroke-width: 3;
+      stroke-width: 1.2;
       stroke-linecap: round;
-      stroke-dasharray: 200;
-      stroke-dashoffset: 200;
-      animation: draw-infinity 1.5s ease-in-out infinite alternate;
-      filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.6));
+      stroke-dasharray: 300;
+      stroke-dashoffset: 300;
+      animation: draw-strip 2s ease-in-out infinite alternate;
     }
     .loader-text {
       font-family: 'Inter', system-ui, sans-serif;
@@ -126,8 +148,8 @@
       color: rgba(34, 211, 238, 0.6);
       animation: pulse-text 1.5s ease-in-out infinite;
     }
-    @keyframes draw-infinity {
-      0% { stroke-dashoffset: 200; }
+    @keyframes draw-strip {
+      0% { stroke-dashoffset: 300; }
       100% { stroke-dashoffset: 0; }
     }
     @keyframes loader-breathe {
@@ -304,17 +326,32 @@
       font-size: 0.95rem;
     }
     .nav-logo {
-      width: 36px;
-      height: 20px;
+      width: 38px;
+      height: 22px;
       flex-shrink: 0;
+      filter: drop-shadow(0 0 3px rgba(34, 211, 238, 0.3));
     }
-    .nav-logo path {
-      fill: none;
+    .nav-logo .strip-back {
+      fill: rgba(34, 211, 238, 0.12);
+      stroke: rgba(34, 211, 238, 0.25);
+      stroke-width: 1;
+    }
+    .nav-logo .strip-mid {
+      fill: rgba(34, 211, 238, 0.3);
+      stroke: rgba(34, 211, 238, 0.5);
+      stroke-width: 1;
+    }
+    .nav-logo .strip-front {
+      fill: rgba(34, 211, 238, 0.65);
       stroke: var(--accent);
-      stroke-width: 2.5;
+      stroke-width: 1.2;
+    }
+    .nav-logo .strip-highlight {
+      fill: none;
+      stroke: #67e8f9;
+      stroke-width: 0.8;
       stroke-linecap: round;
-      stroke-linejoin: round;
-      filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.4));
+      opacity: 0.8;
     }
     .nav-links {
       display: flex;
@@ -1133,8 +1170,21 @@
       <rect class="loader-trace reverse" x="2" y="2" width="996" height="996" rx="0" pathLength="9999"/>
     </svg>
     <div class="loader-center">
-      <svg class="loader-infinity" viewBox="0 0 100 50">
-        <path d="M50 25 C50 10, 30 0, 15 10 C0 20, 0 40, 15 45 C30 50, 50 40, 50 25 C50 10, 70 0, 85 10 C100 20, 100 40, 85 45 C70 50, 50 40, 50 25Z" pathLength="200"/>
+      <svg class="loader-mobius" viewBox="0 0 120 65">
+        <!-- Back layer: the strip passing behind -->
+        <path class="strip-back" d="M28 52 C14 48, 4 38, 6 28 C8 18, 18 12, 30 14"/>
+        <path class="strip-back" d="M90 14 C102 18, 112 28, 110 38 C108 48, 98 52, 86 50"/>
+        <!-- Mid layer: the twist sections -->
+        <path class="strip-mid" d="M30 14 C36 8, 46 4, 54 12 L60 22"/>
+        <path class="strip-mid" d="M86 50 C80 56, 70 60, 62 52 L56 42"/>
+        <!-- Front layer: the strip passing over (the twist crossover) -->
+        <path class="strip-front" d="M60 22 C64 14, 72 8, 82 10 C94 13, 104 22, 104 33 C104 44, 96 52, 86 50"/>
+        <path class="strip-front" d="M56 42 C52 50, 44 56, 34 54 C22 51, 12 42, 12 31 C12 20, 20 12, 30 14"/>
+        <!-- Edge highlights for 3D depth -->
+        <path class="strip-highlight" d="M30 12 C36 6, 48 2, 56 11 C64 12, 74 6, 84 9 C96 12, 106 22, 106 33"/>
+        <path class="strip-highlight" d="M86 52 C78 58, 68 62, 60 53 C52 54, 42 58, 32 55 C20 52, 10 42, 10 31"/>
+        <!-- Animated draw-on outline -->
+        <path class="strip-draw" d="M60 22 C64 14, 72 8, 82 10 C94 13, 104 22, 104 33 C104 44, 96 52, 86 50 C80 56, 70 60, 62 52 L56 42 C52 50, 44 56, 34 54 C22 51, 12 42, 12 31 C12 20, 20 12, 30 14 C36 8, 46 4, 54 12Z" pathLength="300"/>
       </svg>
       <span class="loader-text">Loading</span>
     </div>
@@ -1144,7 +1194,15 @@
   <nav id="nav">
     <div class="nav-inner">
       <a href="#" class="nav-brand">
-        <svg class="nav-logo" viewBox="0 0 100 50"><path d="M50 25 C50 10, 30 0, 15 10 C0 20, 0 40, 15 45 C30 50, 50 40, 50 25 C50 10, 70 0, 85 10 C100 20, 100 40, 85 45 C70 50, 50 40, 50 25Z"/></svg>
+        <svg class="nav-logo" viewBox="0 0 120 65">
+          <path class="strip-back" d="M28 52 C14 48, 4 38, 6 28 C8 18, 18 12, 30 14"/>
+          <path class="strip-back" d="M90 14 C102 18, 112 28, 110 38 C108 48, 98 52, 86 50"/>
+          <path class="strip-mid" d="M30 14 C36 8, 46 4, 54 12 L60 22"/>
+          <path class="strip-mid" d="M86 50 C80 56, 70 60, 62 52 L56 42"/>
+          <path class="strip-front" d="M60 22 C64 14, 72 8, 82 10 C94 13, 104 22, 104 33 C104 44, 96 52, 86 50"/>
+          <path class="strip-front" d="M56 42 C52 50, 44 56, 34 54 C22 51, 12 42, 12 31 C12 20, 20 12, 30 14"/>
+          <path class="strip-highlight" d="M30 12 C36 6, 48 2, 56 11 C64 12, 74 6, 84 9 C96 12, 106 22, 106 33"/>
+        </svg>
         <span>Closed Loop</span>
       </a>
       <ul class="nav-links">
