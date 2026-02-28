@@ -16,7 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d13'/%3E%3Cpath d='M16.5 12.5 C18 10,20.5 8.5,23 9.5 C26 10.5,28 13,27.5 16 C27 19,25 21,23 21.5' fill='rgba(34,211,238,0.5)' stroke='%2322d3ee' stroke-width='1.2'/%3E%3Cpath d='M15.5 19.5 C14 22,11.5 23.5,9 22.5 C6 21.5,4 19,4.5 16 C5 13,7 11,9 10.5' fill='rgba(34,211,238,0.5)' stroke='%2322d3ee' stroke-width='1.2'/%3E%3Cpath d='M9 10.5 C11 8,14 7,16.5 12.5' fill='rgba(34,211,238,0.2)' stroke='rgba(34,211,238,0.4)' stroke-width='0.8'/%3E%3Cpath d='M23 21.5 C21 24,18 25,15.5 19.5' fill='rgba(34,211,238,0.2)' stroke='rgba(34,211,238,0.4)' stroke-width='0.8'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Structured Data -->
   <script type="application/ld+json">
@@ -81,7 +81,7 @@
       height: 280px;
     }
     .loader-text {
-      font-family: 'Inter', system-ui, sans-serif;
+      font-family: 'Outfit', system-ui, sans-serif;
       font-size: 0.7rem;
       font-weight: 500;
       letter-spacing: 0.25em;
@@ -159,8 +159,8 @@
       --gold-subtle: rgba(167, 139, 250, 0.08);
       --border: rgba(34, 211, 238, 0.08);
       --border-hover: rgba(34, 211, 238, 0.2);
-      --font-display: 'Instrument Serif', Georgia, serif;
-      --font-body: 'Inter', system-ui, sans-serif;
+      --font-display: 'Syne', system-ui, sans-serif;
+      --font-body: 'Outfit', system-ui, sans-serif;
       --radius-sm: 0.375rem;
       --radius-md: 0.625rem;
       --radius-lg: 1rem;
@@ -250,11 +250,11 @@
       font-weight: 600;
       font-size: 0.95rem;
     }
-    .nav-logo {
-      width: 34px;
-      height: 22px;
+    .nav-logo-canvas {
+      width: 36px;
+      height: 24px;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.3));
+      filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.25));
     }
     .nav-links {
       display: flex;
@@ -1076,24 +1076,7 @@
   <nav id="nav">
     <div class="nav-inner">
       <a href="#" class="nav-brand">
-        <svg class="nav-logo" viewBox="0 0 100 60">
-          <defs>
-            <linearGradient id="nav-g1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
-              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.3"/>
-            </linearGradient>
-            <linearGradient id="nav-g2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
-              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.2"/>
-            </linearGradient>
-          </defs>
-          <!-- Back pass (behind the twist) -->
-          <path d="M50 30 C50 14, 28 4, 14 14 C2 22, 2 42, 14 48 C24 53, 42 46, 50 30" fill="url(#nav-g2)" stroke="rgba(34,211,238,0.3)" stroke-width="0.5"/>
-          <!-- Front pass (over the twist) -->
-          <path d="M50 30 C50 14, 72 4, 86 14 C98 22, 98 42, 86 48 C76 53, 58 46, 50 30" fill="url(#nav-g1)" stroke="#22d3ee" stroke-width="0.8"/>
-          <!-- Specular highlight -->
-          <path d="M54 16 C64 8, 80 8, 90 18" fill="none" stroke="#67e8f9" stroke-width="0.7" stroke-linecap="round" opacity="0.6"/>
-        </svg>
+        <canvas id="nav-mobius" class="nav-logo-canvas" width="72" height="48"></canvas>
         <span>Closed Loop</span>
       </a>
       <ul class="nav-links">
@@ -1676,6 +1659,63 @@
           setTimeout(function() { loader.remove(); }, 1100);
         }
       });
+    })();
+
+    /* ===== NAV MOBIUS STRIP ===== */
+    (function() {
+      var c = document.getElementById('nav-mobius');
+      if (!c) return;
+      var ctx = c.getContext('2d');
+      var W = c.width, H = c.height;
+      var cx = W/2, cy = H/2;
+      var R = 16, hw = 7, angle = 0;
+      var uN = 50, vN = 4;
+
+      function mob(u, v) {
+        var x = (R + v*Math.cos(u/2))*Math.cos(u);
+        var y = (R + v*Math.cos(u/2))*Math.sin(u);
+        var z = v*Math.sin(u/2);
+        return [x,y,z];
+      }
+      function rY(p,a) { var c=Math.cos(a),s=Math.sin(a); return [p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c]; }
+      function rX(p,a) { var c=Math.cos(a),s=Math.sin(a); return [p[0],p[1]*c-p[2]*s,p[1]*s+p[2]*c]; }
+      function proj(p) { var d=120,s=d/(d+p[2]); return [cx+p[0]*s,cy+p[1]*s,p[2]]; }
+
+      function draw() {
+        ctx.clearRect(0,0,W,H);
+        angle += 0.008;
+        var qs = [];
+        for (var i=0;i<uN;i++) {
+          var u0=(i/uN)*Math.PI*2, u1=((i+1)/uN)*Math.PI*2;
+          for (var j=0;j<vN;j++) {
+            var v0=-hw+(j/vN)*hw*2, v1=-hw+((j+1)/vN)*hw*2;
+            var p=[mob(u0,v0),mob(u1,v0),mob(u1,v1),mob(u0,v1)];
+            for(var k=0;k<4;k++) p[k]=rX(rY(p[k],angle),0.35);
+            var e1=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]];
+            var e2=[p[3][0]-p[0][0],p[3][1]-p[0][1],p[3][2]-p[0][2]];
+            var nz=e1[0]*e2[1]-e1[1]*e2[0];
+            var nl=Math.sqrt((e1[1]*e2[2]-e1[2]*e2[1])**2+(e1[2]*e2[0]-e1[0]*e2[2])**2+nz*nz)||1;
+            var l=Math.abs(nz/nl)*0.7+0.3;
+            var az=(p[0][2]+p[1][2]+p[2][2]+p[3][2])/4;
+            var pp=p.map(proj);
+            qs.push({pts:pp,z:az,l:l});
+          }
+        }
+        qs.sort(function(a,b){return b.z-a.z;});
+        for(var i=0;i<qs.length;i++){
+          var q=qs[i],l=q.l;
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0][0],q.pts[0][1]);
+          ctx.lineTo(q.pts[1][0],q.pts[1][1]);
+          ctx.lineTo(q.pts[2][0],q.pts[2][1]);
+          ctx.lineTo(q.pts[3][0],q.pts[3][1]);
+          ctx.closePath();
+          ctx.fillStyle='rgba('+Math.round(34*l*0.4)+','+Math.round(211*l*0.85)+','+Math.round(238*l)+',0.85)';
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
     })();
 
     /* ===== TYPEWRITER ===== */
