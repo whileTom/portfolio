@@ -1673,10 +1673,10 @@
       /* -- Config (antigravity.google defaults) -- */
       var DENSITY = 100;
       var PARTICLE_SCALE = 2.0;
-      var RING_RADIUS_BASE = 0.35;
-      var RING_WIDTH = 0.09;
-      var RING_WIDTH2 = 0.03;
-      var RING_DISPLACEMENT = 0.2;
+      var RING_RADIUS_BASE = 0.525;
+      var RING_WIDTH = 0.135;
+      var RING_WIDTH2 = 0.045;
+      var RING_DISPLACEMENT = 0.08;
       var COLOR1 = [113/255, 137/255, 255/255]; // #7189ff
       var COLOR2 = [48/255, 116/255, 249/255];  // #3074f9
       var COLOR3 = [0, 0, 0];                    // #000000
@@ -1692,24 +1692,93 @@
       var uColor1, uColor2, uColor3;
 
       /* ------------------------------------------------------------------ */
-      /* Vertex shader: passes world position + scale + screenPos to frag   */
+      /* Vertex shader: noise displacement creates fabric-like motion       */
+      /* Low-freq noise always applied, high-freq only near cursor          */
       /* ------------------------------------------------------------------ */
       var VERT = [
         'precision highp float;',
-        'attribute vec4 aPos;',
+        'attribute vec4 aPos;', /* xy=pos, z=scale, w=cursorProximity */
         '',
         'uniform float uAspect;',
         'uniform float uParticleScale;',
         'uniform float uPixelRatio;',
+        'uniform float uTime;',
         '',
         'varying float vScale;',
         'varying vec2 vLocalPos;',
         'varying vec2 vScreenPos;',
         '',
+        /* Inline simplex noise for vertex shader (Ashima Arts 3D) */
+        'vec3 mod289v(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }',
+        'vec4 mod289v4(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }',
+        'vec4 permutev(vec4 x) { return mod289v4(((x * 34.0) + 1.0) * x); }',
+        'vec4 taylorInvSqrtV(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }',
+        'float snoise(vec3 v) {',
+        '  const vec2 C = vec2(1.0/6.0, 1.0/3.0);',
+        '  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);',
+        '  vec3 i = floor(v + dot(v, C.yyy));',
+        '  vec3 x0 = v - i + dot(i, C.xxx);',
+        '  vec3 g = step(x0.yzx, x0.xyz);',
+        '  vec3 l = 1.0 - g;',
+        '  vec3 i1 = min(g.xyz, l.zxy);',
+        '  vec3 i2 = max(g.xyz, l.zxy);',
+        '  vec3 x1 = x0 - i1 + C.xxx;',
+        '  vec3 x2 = x0 - i2 + C.yyy;',
+        '  vec3 x3 = x0 - D.yyy;',
+        '  i = mod289v(i);',
+        '  vec4 p = permutev(permutev(permutev(',
+        '    i.z + vec4(0.0, i1.z, i2.z, 1.0))',
+        '    + i.y + vec4(0.0, i1.y, i2.y, 1.0))',
+        '    + i.x + vec4(0.0, i1.x, i2.x, 1.0));',
+        '  float n_ = 1.0/7.0;',
+        '  vec3 ns = n_ * D.wyz - D.xzx;',
+        '  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);',
+        '  vec4 x_ = floor(j * ns.z);',
+        '  vec4 y_ = floor(j - 7.0 * x_);',
+        '  vec4 x = x_ * ns.x + ns.yyyy;',
+        '  vec4 y = y_ * ns.x + ns.yyyy;',
+        '  vec4 h = 1.0 - abs(x) - abs(y);',
+        '  vec4 b0 = vec4(x.xy, y.xy);',
+        '  vec4 b1 = vec4(x.zw, y.zw);',
+        '  vec4 s0 = floor(b0) * 2.0 + 1.0;',
+        '  vec4 s1 = floor(b1) * 2.0 + 1.0;',
+        '  vec4 sh = -step(h, vec4(0.0));',
+        '  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;',
+        '  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;',
+        '  vec3 p0 = vec3(a0.xy, h.x);',
+        '  vec3 p1 = vec3(a0.zw, h.y);',
+        '  vec3 p2 = vec3(a1.xy, h.z);',
+        '  vec3 p3 = vec3(a1.zw, h.w);',
+        '  vec4 norm = taylorInvSqrtV(',
+        '    vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));',
+        '  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;',
+        '  vec4 m = max(0.6 - vec4(',
+        '    dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);',
+        '  m = m * m;',
+        '  return 42.0 * dot(m*m,',
+        '    vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));',
+        '}',
+        '',
         'void main() {',
-        '  vScale = aPos.z;',
-        '  vLocalPos = aPos.xy;',
-        '  gl_Position = vec4(aPos.x / uAspect, aPos.y, 0.0, 1.0);',
+        '  vec2 pos = aPos.xy;',
+        '  float scale = aPos.z;',
+        '  float proximity = aPos.w;', /* 0..1 cursor proximity from JS */
+        '',
+        '  /* Low-freq noise: always on, creates fabric baseline waviness */',
+        '  float nX2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 45.0));',
+        '  float nY2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 87.0));',
+        '  pos.x += nX2 * 0.02;',
+        '  pos.y += nY2 * 0.02;',
+        '',
+        '  /* High-freq noise: only near cursor, creates localized distortion */',
+        '  float nX = snoise(vec3(pos * 10.0, uTime * 0.2 + 100.0));',
+        '  float nY = snoise(vec3(pos * 10.0, uTime * 0.2));',
+        '  pos.x += nX * 0.005 * proximity;',
+        '  pos.y += nY * 0.005 * proximity;',
+        '',
+        '  vScale = scale;',
+        '  vLocalPos = pos;',
+        '  gl_Position = vec4(pos.x / uAspect, pos.y, 0.0, 1.0);',
         '  vScreenPos = gl_Position.xy;',
         '  gl_PointSize = ((vScale * 7.0) * (uPixelRatio * 0.5) * uParticleScale);',
         '}'
@@ -2150,8 +2219,9 @@
       }
 
       /* ------------------------------------------------------------------ */
-      /* Simulation: faithful port of antigravity GPGPU simulation shader   */
-      /* Ring displacement + multi-octave noise + sin wave + spring back    */
+      /* Simulation: matches original antigravity.google approach            */
+      /* Simple spring toward ref position + cursor proximity value.         */
+      /* Fabric distortion comes from noise in vertex shader, not here.      */
       /* ------------------------------------------------------------------ */
       function simulate() {
         time += 0.016;
@@ -2160,80 +2230,42 @@
         smoothMX += (mouseNX - smoothMX) * 0.06;
         smoothMY += (mouseNY - smoothMY) * 0.06;
 
-        /* Oscillating ring radius: value + sin(time)*0.03 + cos(time*3)*0.02 */
-        var rr = RING_RADIUS_BASE + Math.sin(time) * 0.03 + Math.cos(time * 3) * 0.02;
+        var PROXIMITY_RADIUS = 0.9; /* how far cursor influence reaches */
 
         for (var i = 0; i < particles.length; i++) {
           var p = particles[i];
-          var cx = p.x, cy = p.y;
 
-          /* ---- Ring interaction (exact from simulation shader) ---- */
-          var dx = cx - smoothMX;
-          var dy = cy - smoothMY;
+          /* Distance from particle to smoothed cursor */
+          var dx = p.x - smoothMX;
+          var dy = p.y - smoothMY;
           var dist = Math.sqrt(dx * dx + dy * dy);
 
-          /* Noise-perturbed distance for second smoothstep band */
-          var noise0 = jsNoise.noise3(cx * 0.2 + 18.4924, cy * 0.2 + 72.9744, time * 0.5);
-          var dist1dx = cx + noise0 * 0.005 - smoothMX;
-          var dist1dy = cy + noise0 * 0.005 - smoothMY;
-          var dist1 = Math.sqrt(dist1dx * dist1dx + dist1dy * dist1dy);
+          /* Cursor proximity: 1.0 at cursor, 0.0 at PROXIMITY_RADIUS */
+          var proximity = sStep(PROXIMITY_RADIUS, 0.0, dist);
 
-          var t = sStep(rr - RING_WIDTH * 2, rr, dist) - sStep(rr, rr + RING_WIDTH, dist1);
-          var t2 = sStep(rr - RING_WIDTH2 * 2, rr, dist) - sStep(rr, rr + RING_WIDTH2, dist1);
-          var t3 = sStep(rr + RING_WIDTH2, rr, dist);
+          /* Spring toward reference position */
+          var toRefX = p.refX - p.x;
+          var toRefY = p.refY - p.y;
+          var refDist = Math.sqrt(toRefX * toRefX + toRefY * toRefY);
+          if (refDist > 0.001) {
+            var springStrength = sStep(0.0, 0.15, refDist);
+            p.x += (toRefX / refDist) * 0.01 * springStrength;
+            p.y += (toRefY / refDist) * 0.01 * springStrength;
+          }
 
-          t = t * t;
-          t2 = t2 * t2 * t2;
+          /* Smooth proximity tracking (for scale and vertex shader) */
+          p.ringScale += (proximity - p.ringScale) * 0.1;
 
-          t += t2 * 3;
-          t += t3 * 0.4;
-          t += jsNoise.noise3(cx * 30 + 11.4924, cy * 30 + 12.9744, time * 0.5) * t3 * 0.5;
+          /* Scale: grow slightly near cursor */
+          var targetScale = p.baseScale + p.ringScale * 0.3;
+          p.scale += (targetScale - p.scale) * 0.1;
 
-          /* ---- Multi-octave noise displacement ---- */
-          var noise1 = jsNoise.noise3(cx * 4 + 88.494, cy * 4 + 32.4397, time * 0.35);
-          var noise2 = jsNoise.noise3(cx * 4 + 50.904, cy * 4 + 120.947, time * 0.35);
-          var noise3v = jsNoise.noise3(cx * 20 + 18.4924, cy * 20 + 72.9744, time * 0.5);
-          var noise4 = jsNoise.noise3(cx * 20 + 50.904, cy * 20 + 120.947, time * 0.5);
-
-          var dispX = noise1 * 0.03 + noise3v * 0.005;
-          var dispY = noise2 * 0.03 + noise4 * 0.005;
-
-          /* Sin wave displacement (scaled by distance to cursor) */
-          var distClamped = Math.min(Math.max(dist, 0), 1);
-          dispX += Math.sin(p.refX * 20 + time * 4) * 0.02 * distClamped;
-          dispY += Math.cos(p.refY * 20 + time * 3) * 0.02 * distClamped;
-
-          /* Ring push: pos -= (uRingPos - (currentPos + disp)) * pow(t2, 0.75) * ringDisplacement */
-          var pushX = (smoothMX - (cx + dispX)) * Math.pow(Math.abs(t2), 0.75) * RING_DISPLACEMENT;
-          var pushY = (smoothMY - (cy + dispY)) * Math.pow(Math.abs(t2), 0.75) * RING_DISPLACEMENT;
-
-          /* Scale: interpolate toward ring strength */
-          var scaleDiff = (t - p.ringScale) * 0.2;
-          p.ringScale += scaleDiff;
-
-          /* Velocity damping and scale contribution */
-          p.vx *= 0.5;
-          p.vy *= 0.5;
-          p.vx += p.ringScale * 0.25;
-          p.vy += p.ringScale * 0.25;
-
-          /* Final position: refPos + disp + (push * 0.25), spring toward ref */
-          var targetX = p.refX + dispX - pushX * 0.25;
-          var targetY = p.refY + dispY - pushY * 0.25;
-
-          /* Smooth blend toward target (simulation runs at GPGPU speed, we approximate) */
-          p.x += (targetX - p.x) * 0.08;
-          p.y += (targetY - p.y) * 0.08;
-
-          /* Update effective scale based on ring interaction */
-          p.scale = p.baseScale + p.ringScale * 0.5;
-
-          /* Pack into attribute buffer: x, y, scale, velocity */
+          /* Pack into attribute buffer: x, y, scale, cursorProximity */
           var j = i * 4;
           posArr[j]     = p.x;
           posArr[j + 1] = p.y;
           posArr[j + 2] = p.scale;
-          posArr[j + 3] = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          posArr[j + 3] = p.ringScale; /* passed to vertex shader as proximity */
         }
       }
 
