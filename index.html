@@ -360,6 +360,15 @@
       position: relative;
       overflow: hidden;
     }
+    #heroParticles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
     /* Subtle gradient glow behind hero */
     .hero::before {
       content: '';
@@ -381,6 +390,10 @@
       background: radial-gradient(ellipse, var(--gold-subtle) 0%, transparent 70%);
       pointer-events: none;
     }
+    .hero .container {
+      position: relative;
+      z-index: 1;
+    }
     .hero-inner {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -400,7 +413,7 @@
     .hero-title {
       font-family: var(--font-display);
       font-size: clamp(2.5rem, 5.5vw, 4rem);
-      line-height: 1.2;
+      line-height: 1.3;
       margin-bottom: 1.25rem;
     }
     .hero-title em {
@@ -1124,6 +1137,7 @@
 
   <!-- ===== HERO ===== -->
   <section class="hero">
+    <canvas id="heroParticles"></canvas>
     <div class="container">
       <div class="hero-inner">
         <div class="hero-text reveal">
@@ -1630,6 +1644,76 @@
       }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
       reveals.forEach(function(el) { observer.observe(el); });
+    })();
+
+    /* ===== HERO PARTICLES ===== */
+    (function() {
+      var canvas = document.getElementById('heroParticles');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var particles = [];
+      var count = 60;
+      var colors = [
+        'rgba(34, 211, 238, ',   // accent cyan
+        'rgba(167, 139, 250, ',  // gold/purple
+        'rgba(237, 240, 247, ',  // fg white
+      ];
+
+      function resize() {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * devicePixelRatio;
+        canvas.height = rect.height * devicePixelRatio;
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+        ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      }
+
+      function spawn() {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        particles = [];
+        for (var i = 0; i < count; i++) {
+          var colorBase = colors[Math.floor(Math.random() * colors.length)];
+          particles.push({
+            x: Math.random() * rect.width,
+            y: Math.random() * rect.height,
+            r: 1.2 + Math.random() * 2.2,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: -0.15 - Math.random() * 0.25,
+            opacity: 0.15 + Math.random() * 0.35,
+            color: colorBase,
+          });
+        }
+      }
+
+      function draw() {
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var w = rect.width;
+        var h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // wrap around edges
+          if (p.y < -10) p.y = h + 10;
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color + p.opacity + ')';
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      spawn();
+      draw();
+      window.addEventListener('resize', function() { resize(); spawn(); });
     })();
 
     /* ===== NAV SCROLL STATE ===== */
