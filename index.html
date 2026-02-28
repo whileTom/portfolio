@@ -268,16 +268,6 @@
       opacity: 1;
       transform: translateY(0);
     }
-    /* Cards: spring entry then float takes over */
-    .featured-card.reveal, .pro-card.reveal, .freelance-card.reveal {
-      animation: none;
-      opacity: 0;
-      transform: scale(0.92) translateY(20px);
-    }
-    .featured-card.reveal.visible, .pro-card.reveal.visible, .freelance-card.reveal.visible {
-      animation: card-enter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-    }
-
     /* ===== 1. NAV ===== */
     nav {
       position: fixed;
@@ -564,12 +554,6 @@
     @keyframes float-card-alt {
       0%, 100% { transform: translateY(-6px); }
       50% { transform: translateY(4px); }
-    }
-    @keyframes card-enter {
-      0% { opacity: 0; transform: scale(0.92) translateY(20px); }
-      60% { opacity: 1; transform: scale(1.02) translateY(-4px); }
-      80% { transform: scale(0.99) translateY(1px); }
-      100% { transform: scale(1) translateY(0); }
     }
 
     .featured-card {
@@ -1671,24 +1655,11 @@
     /* ===== SCROLL REVEAL ===== */
     (function() {
       var reveals = document.querySelectorAll('.reveal');
-      var floatCards = '.featured-card, .pro-card, .freelance-card';
       var observer = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
           if (entry.isIntersecting) {
             entry.target.classList.add('visible');
             observer.unobserve(entry.target);
-            /* After spring entry, switch to float animation */
-            if (entry.target.matches(floatCards)) {
-              entry.target.addEventListener('animationend', function handler() {
-                entry.target.removeEventListener('animationend', handler);
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = '';
-                entry.target.style.animation = '';
-                entry.target.classList.remove('reveal');
-                /* Float starts via the base class animation + .visible play-state */
-                entry.target.classList.add('visible');
-              });
-            }
           }
         });
       }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
