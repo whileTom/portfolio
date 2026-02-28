@@ -58,6 +58,62 @@
   </script>
 
   <style>
+    /* ===== PAGE LOADER ===== */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #09090e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+    .page-loader.loaded {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .page-loader svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .loader-trace {
+      fill: none;
+      stroke: var(--accent, #6366f1);
+      stroke-width: 3;
+      stroke-linecap: square;
+      stroke-dasharray: 60 9999;
+      animation: trace-perimeter 2s linear infinite;
+    }
+    .loader-trace.reverse {
+      stroke: var(--gold, #c9a84c);
+      animation: trace-perimeter-reverse 2s linear infinite;
+    }
+    .loader-monogram {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #6366f1;
+      letter-spacing: 0.02em;
+      z-index: 1;
+      animation: pulse-mono 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-mono {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 1; }
+    }
+    @keyframes trace-perimeter {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -9999; }
+    }
+    @keyframes trace-perimeter-reverse {
+      0% { stroke-dashoffset: -9999; }
+      100% { stroke-dashoffset: 0; }
+    }
+
     /* ===== RESET & TOKENS ===== */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -976,6 +1032,15 @@
 </head>
 <body>
 
+  <!-- ===== PAGE LOADER ===== -->
+  <div class="page-loader" id="pageLoader">
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <rect class="loader-trace" x="1.5" y="1.5" width="997" height="997" rx="0" pathLength="9999"/>
+      <rect class="loader-trace reverse" x="1.5" y="1.5" width="997" height="997" rx="0" pathLength="9999"/>
+    </svg>
+    <span class="loader-monogram">CL</span>
+  </div>
+
   <!-- ===== NAV ===== -->
   <nav id="nav">
     <div class="nav-inner">
@@ -1444,6 +1509,15 @@
   </footer>
 
   <script>
+    /* ===== PAGE LOADER DISMISS ===== */
+    window.addEventListener('load', function() {
+      var loader = document.getElementById('pageLoader');
+      if (loader) {
+        setTimeout(function() { loader.classList.add('loaded'); }, 300);
+        setTimeout(function() { loader.remove(); }, 900);
+      }
+    });
+
     /* ===== TYPEWRITER ===== */
     (function() {
       var languages = ['TypeScript', 'Python', 'C# / .NET', 'Swift', 'Golang', 'Ruby'];
