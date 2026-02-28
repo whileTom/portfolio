@@ -64,11 +64,6 @@
       inset: 0;
       z-index: 99999;
       background: #0b0d13;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 1.5rem;
       transition: opacity 0.6s ease, visibility 0.6s ease;
     }
     .page-loader.loaded {
@@ -76,22 +71,34 @@
       visibility: hidden;
       pointer-events: none;
     }
-    #mobius-canvas {
-      width: 280px;
-      height: 280px;
+    .loader-border {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
-    .loader-text {
-      font-family: 'Outfit', system-ui, sans-serif;
-      font-size: 0.7rem;
-      font-weight: 500;
-      letter-spacing: 0.25em;
-      text-transform: uppercase;
-      color: rgba(34, 211, 238, 0.5);
-      animation: pulse-text 1.5s ease-in-out infinite;
+    .loader-trace {
+      fill: none;
+      stroke: #22d3ee;
+      stroke-width: 4;
+      stroke-linecap: square;
+      stroke-dasharray: 120 9999;
+      animation: trace-perimeter 1.8s linear infinite;
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));
     }
-    @keyframes pulse-text {
-      0%, 100% { opacity: 0.3; }
-      50% { opacity: 0.7; }
+    .loader-trace.reverse {
+      stroke: #a78bfa;
+      stroke-dasharray: 80 9999;
+      animation: trace-perimeter-reverse 2.2s linear infinite;
+      filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.5));
+    }
+    @keyframes trace-perimeter {
+      0% { stroke-dashoffset: 0; }
+      100% { stroke-dashoffset: -9999; }
+    }
+    @keyframes trace-perimeter-reverse {
+      0% { stroke-dashoffset: -9999; }
+      100% { stroke-dashoffset: 0; }
     }
 
     /* ===== GLITCH TEXT ===== */
@@ -1068,8 +1075,10 @@
 
   <!-- ===== PAGE LOADER ===== -->
   <div class="page-loader" id="pageLoader">
-    <canvas id="mobius-canvas" width="560" height="560"></canvas>
-    <span class="loader-text">Loading</span>
+    <svg class="loader-border" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <rect class="loader-trace" x="2" y="2" width="996" height="996" rx="0" pathLength="9999"/>
+      <rect class="loader-trace reverse" x="2" y="2" width="996" height="996" rx="0" pathLength="9999"/>
+    </svg>
   </div>
 
   <!-- ===== NAV ===== -->
@@ -1540,126 +1549,14 @@
   </footer>
 
   <script>
-    /* ===== 3D MOBIUS STRIP LOADER ===== */
-    (function() {
-      var canvas = document.getElementById('mobius-canvas');
-      if (!canvas) return;
-      var ctx = canvas.getContext('2d');
-      var W = canvas.width, H = canvas.height;
-      var cx = W / 2, cy = H / 2;
-      var running = true;
-      var angle = 0;
-
-      /* Parametric Mobius strip: generate quad mesh */
-      var uSteps = 80, vSteps = 6;
-      var R = 100; /* major radius */
-      var halfW = 40; /* half-width of the strip */
-
-      function mobius(u, v) {
-        var x = (R + v * Math.cos(u / 2)) * Math.cos(u);
-        var y = (R + v * Math.cos(u / 2)) * Math.sin(u);
-        var z = v * Math.sin(u / 2);
-        return [x, y, z];
+    /* ===== PAGE LOADER DISMISS ===== */
+    window.addEventListener('load', function() {
+      var loader = document.getElementById('pageLoader');
+      if (loader) {
+        setTimeout(function() { loader.classList.add('loaded'); }, 300);
+        setTimeout(function() { loader.remove(); }, 1000);
       }
-
-      /* Rotation matrices */
-      function rotateY(p, a) {
-        var c = Math.cos(a), s = Math.sin(a);
-        return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
-      }
-      function rotateX(p, a) {
-        var c = Math.cos(a), s = Math.sin(a);
-        return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
-      }
-
-      /* Project 3D to 2D with perspective */
-      function project(p) {
-        var d = 400;
-        var scale = d / (d + p[2]);
-        return [cx + p[0] * scale, cy + p[1] * scale, p[2], scale];
-      }
-
-      /* Build quads */
-      function buildQuads(t) {
-        var quads = [];
-        for (var i = 0; i < uSteps; i++) {
-          var u0 = (i / uSteps) * Math.PI * 2;
-          var u1 = ((i + 1) / uSteps) * Math.PI * 2;
-          for (var j = 0; j < vSteps; j++) {
-            var v0 = -halfW + (j / vSteps) * halfW * 2;
-            var v1 = -halfW + ((j + 1) / vSteps) * halfW * 2;
-            var p0 = mobius(u0, v0), p1 = mobius(u1, v0);
-            var p2 = mobius(u1, v1), p3 = mobius(u0, v1);
-            /* Rotate */
-            var tiltX = 0.4;
-            p0 = rotateX(rotateY(p0, t), tiltX);
-            p1 = rotateX(rotateY(p1, t), tiltX);
-            p2 = rotateX(rotateY(p2, t), tiltX);
-            p3 = rotateX(rotateY(p3, t), tiltX);
-            /* Face normal for lighting */
-            var e1 = [p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]];
-            var e2 = [p3[0]-p0[0], p3[1]-p0[1], p3[2]-p0[2]];
-            var nx = e1[1]*e2[2] - e1[2]*e2[1];
-            var ny = e1[2]*e2[0] - e1[0]*e2[2];
-            var nz = e1[0]*e2[1] - e1[1]*e2[0];
-            var nl = Math.sqrt(nx*nx + ny*ny + nz*nz) || 1;
-            nz /= nl;
-            /* Average z for depth sort */
-            var avgZ = (p0[2] + p1[2] + p2[2] + p3[2]) / 4;
-            /* Lighting: directional + ambient */
-            var light = Math.abs(nz) * 0.7 + 0.3;
-            quads.push({
-              pts: [project(p0), project(p1), project(p2), project(p3)],
-              z: avgZ,
-              light: light,
-              u: i / uSteps
-            });
-          }
-        }
-        quads.sort(function(a, b) { return b.z - a.z; });
-        return quads;
-      }
-
-      function draw() {
-        if (!running) return;
-        ctx.clearRect(0, 0, W, H);
-        angle += 0.012;
-        var quads = buildQuads(angle);
-        for (var i = 0; i < quads.length; i++) {
-          var q = quads[i];
-          var l = q.light;
-          /* Cyan color with lighting */
-          var r = Math.round(34 * l * 0.4);
-          var g = Math.round(211 * l * 0.85);
-          var b = Math.round(238 * l);
-          ctx.beginPath();
-          ctx.moveTo(q.pts[0][0], q.pts[0][1]);
-          ctx.lineTo(q.pts[1][0], q.pts[1][1]);
-          ctx.lineTo(q.pts[2][0], q.pts[2][1]);
-          ctx.lineTo(q.pts[3][0], q.pts[3][1]);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',0.85)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(' + Math.min(r+30,255) + ',' + Math.min(g+20,255) + ',' + Math.min(b+10,255) + ',0.3)';
-          ctx.lineWidth = 0.5;
-          ctx.stroke();
-        }
-        requestAnimationFrame(draw);
-      }
-      draw();
-
-      /* Dismiss loader after page load */
-      window.addEventListener('load', function() {
-        var loader = document.getElementById('pageLoader');
-        if (loader) {
-          setTimeout(function() {
-            loader.classList.add('loaded');
-            running = false;
-          }, 400);
-          setTimeout(function() { loader.remove(); }, 1100);
-        }
-      });
-    })();
+    });
 
     /* ===== NAV MOBIUS STRIP ===== */
     (function() {
