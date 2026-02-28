@@ -1687,7 +1687,7 @@
       var particles = [];
       var posArr, posBuf, program;
       var uTime, uAspect, uPixelRatio, uParticleScale, uRingPos, uRez, uAlpha;
-      var uColor1, uColor2, uColor3, uIsHovering;
+      var uColor1, uColor2, uColor3, uIsHovering, uMousePos;
 
       /* ------------------------------------------------------------------ */
       /* Vertex shader: faithful to original morphing vertex (lines 4248-4289) */
@@ -1702,6 +1702,7 @@
         'uniform float uPixelRatio;',
         'uniform float uTime;',
         'uniform float uIsHovering;',
+        'uniform vec2 uMousePos;',
         '',
         'varying float vScale;',
         'varying vec2 vLocalPos;',
@@ -1789,13 +1790,20 @@
         '  pos.x += nX2 * 0.02;',
         '  pos.y += nY2 * 0.02;',
         '',
-        '  /* High-freq noise: cursor-gated (freq 10x, amp 0.005) */',
+        '  /* --- Cursor interaction: radial push + amplified noise --- */',
+        '  vec2 toMouse = pos - uMousePos;',
+        '  float mouseDist = length(vec2(toMouse.x / uAspect, toMouse.y));',
+        '  float pushStrength = smoothstep(0.35, 0.0, mouseDist) * uIsHovering;',
+        '',
+        '  /* Push particles radially away from cursor */',
+        '  vec2 pushDir = (mouseDist > 0.001) ? normalize(toMouse) : vec2(0.0);',
+        '  pos += pushDir * pushStrength * 0.06;',
+        '',
+        '  /* High-freq noise amplified near cursor (freq 10x, amp 0.03) */',
         '  float nX = snoise(vec3(pos * 10.0, uTime * 0.2 + 100.0));',
         '  float nY = snoise(vec3(pos * 10.0, uTime * 0.2));',
-        '  float nDist = smoothstep(0.0, 0.9, velocity);',
-        '  nDist = mix(0.0, nDist, uIsHovering);',
-        '  pos.x += nX * 0.005 * nDist;',
-        '  pos.y += nY * 0.005 * nDist;',
+        '  pos.x += nX * 0.03 * pushStrength;',
+        '  pos.y += nY * 0.03 * pushStrength;',
         '',
         '  vScale = aPos.z;',
         '  vLocalPos = pos;',
@@ -2048,6 +2056,7 @@
         uColor2 = gl.getUniformLocation(program, 'uColor2');
         uColor3 = gl.getUniformLocation(program, 'uColor3');
         uIsHovering = gl.getUniformLocation(program, 'uIsHovering');
+        uMousePos = gl.getUniformLocation(program, 'uMousePos');
 
         gl.uniform3f(uColor1, COLOR1[0], COLOR1[1], COLOR1[2]);
         gl.uniform3f(uColor2, COLOR2[0], COLOR2[1], COLOR2[2]);
@@ -2261,6 +2270,7 @@
         gl.uniform1f(uAspect, aspect);
         gl.uniform1f(uIsHovering, hoverProgress);
         gl.uniform2f(uRingPos, smoothMX, smoothMY);
+        gl.uniform2f(uMousePos, smoothMX, smoothMY);
         gl.uniform2f(uRez, canvas.width, canvas.height);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
