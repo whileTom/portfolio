@@ -1661,22 +1661,19 @@
       reveals.forEach(function(el) { observer.observe(el); });
     })();
 
-    /* ===== PARTICLES (WebGL, Poisson disk, ring mouse, sdRoundBox) ===== */
-    /* Faithfully recreated from antigravity.google hero particle system */
+    /* ===== PARTICLES (WebGL, Poisson disk, lifecycle, noise fabric) ===== */
+    /* Faithful to antigravity.google morphing particle system (lines 4099-4380) */
     (function() {
       var canvas = document.getElementById('heroParticles');
       if (!canvas) return;
-      var gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true})
-            || canvas.getContext('experimental-webgl', {alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true});
+      var gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: false})
+            || canvas.getContext('experimental-webgl', {alpha: true, premultipliedAlpha: false});
       if (!gl) { console.warn('[particles] No WebGL'); return; }
 
-      /* -- Config (antigravity.google defaults) -- */
+      /* -- Config (from antigravity.google morphing particle system) -- */
       var DENSITY = 100;
       var PARTICLE_SCALE = 2.0;
-      var RING_RADIUS_BASE = 0.525;
-      var RING_WIDTH = 0.135;
-      var RING_WIDTH2 = 0.045;
-      var RING_DISPLACEMENT = 0.08;
+      var DIST_RADIUS = 0.15;  /* spring influence radius (original line 4188) */
       var COLOR1 = [113/255, 137/255, 255/255]; // #7189ff
       var COLOR2 = [48/255, 116/255, 249/255];  // #3074f9
       var COLOR3 = [0, 0, 0];                    // #000000
@@ -1685,24 +1682,26 @@
       var pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
       var mouseNX = -99, mouseNY = -99;
       var smoothMX = -99, smoothMY = -99;
+      var hoverProgress = 0; /* smooth 0-1 hover state (original: gsap 0.5s tween) */
       var time = 0;
       var particles = [];
       var posArr, posBuf, program;
       var uTime, uAspect, uPixelRatio, uParticleScale, uRingPos, uRez, uAlpha;
-      var uColor1, uColor2, uColor3;
+      var uColor1, uColor2, uColor3, uIsHovering;
 
       /* ------------------------------------------------------------------ */
-      /* Vertex shader: noise displacement creates fabric-like motion       */
-      /* Low-freq noise always applied, high-freq only near cursor          */
+      /* Vertex shader: faithful to original morphing vertex (lines 4248-4289) */
+      /* Two noise layers: low-freq always + high-freq cursor-gated         */
       /* ------------------------------------------------------------------ */
       var VERT = [
         'precision highp float;',
-        'attribute vec4 aPos;', /* xy=pos, z=scale, w=cursorProximity */
+        'attribute vec4 aPos;', /* xy=pos, z=scale, w=velocity */
         '',
         'uniform float uAspect;',
         'uniform float uParticleScale;',
         'uniform float uPixelRatio;',
         'uniform float uTime;',
+        'uniform float uIsHovering;',
         '',
         'varying float vScale;',
         'varying vec2 vLocalPos;',
@@ -1760,27 +1759,36 @@
         '}',
         '',
         'void main() {',
-        '  vec2 pos = aPos.xy;',
-        '  float scale = aPos.z;',
-        '  float proximity = aPos.w;', /* 0..1 cursor proximity from JS */
+        '  vec4 posData = aPos;',
+        '  vec2 pos = posData.xy;',
+        '  float velocity = posData.w;', /* cursor proximity from simulation */
         '',
-        '  /* Low-freq noise: always on, creates fabric baseline waviness */',
-        '  float nX2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 45.0));',
-        '  float nY2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 87.0));',
-        '  pos.x += nX2 * 0.02;',
-        '  pos.y += nY2 * 0.02;',
-        '',
-        '  /* High-freq noise: only near cursor, creates localized distortion */',
+        '  /* High-freq noise: cursor-gated (original lines 4255-4256, 4268-4272) */',
         '  float nX = snoise(vec3(pos * 10.0, uTime * 0.2 + 100.0));',
         '  float nY = snoise(vec3(pos * 10.0, uTime * 0.2));',
-        '  pos.x += nX * 0.005 * proximity;',
-        '  pos.y += nY * 0.005 * proximity;',
         '',
-        '  vScale = scale;',
+        '  /* Low-freq noise: always on (original lines 4258-4259, 4273-4274) */',
+        '  float nX2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 45.0));',
+        '  float nY2 = snoise(vec3(pos * 0.5, uTime * 0.15 + 87.0));',
+        '',
+        '  /* Gate high-freq by velocity and hover (original lines 4268-4272) */',
+        '  float nDist = smoothstep(0.0, 0.9, velocity);',
+        '  nDist = mix(0.0, nDist, uIsHovering);',
+        '  pos.y += nY * 0.005 * nDist;',
+        '  pos.x += nX * 0.005 * nDist;',
+        '',
+        '  /* Low-freq always applied (original lines 4273-4274) */',
+        '  pos.y += nY2 * 0.02;',
+        '  pos.x += nX2 * 0.02;',
+        '',
+        '  vScale = posData.z;',
         '  vLocalPos = pos;',
         '  gl_Position = vec4(pos.x / uAspect, pos.y, 0.0, 1.0);',
         '  vScreenPos = gl_Position.xy;',
-        '  gl_PointSize = ((vScale * 7.0) * (uPixelRatio * 0.5) * uParticleScale);',
+        '',
+        '  /* PointSize with minScale base (original line 4284-4287) */',
+        '  float minScale = 0.25;',
+        '  gl_PointSize = ((vScale * 7.0) * (uPixelRatio * 0.5) * uParticleScale) + (minScale * uPixelRatio);',
         '}'
       ].join('\n');
 
@@ -2023,6 +2031,7 @@
         uColor1 = gl.getUniformLocation(program, 'uColor1');
         uColor2 = gl.getUniformLocation(program, 'uColor2');
         uColor3 = gl.getUniformLocation(program, 'uColor3');
+        uIsHovering = gl.getUniformLocation(program, 'uIsHovering');
 
         gl.uniform3f(uColor1, COLOR1[0], COLOR1[1], COLOR1[2]);
         gl.uniform3f(uColor2, COLOR2[0], COLOR2[1], COLOR2[2]);
@@ -2031,6 +2040,7 @@
         /* Dynamic scale computed in resize(), set initial here */
         gl.uniform1f(uParticleScale, PARTICLE_SCALE);
         gl.uniform1f(uAlpha, 0.7);
+        gl.uniform1f(uIsHovering, 0.0);
         gl.uniform2f(uRingPos, -99.0, -99.0);
         gl.uniform2f(uRez, canvas.width, canvas.height);
 
@@ -2106,83 +2116,6 @@
         return points;
       }
 
-      /* ------------------------------------------------------------------ */
-      /* JS-side simplex noise (needed for simulation displacement)         */
-      /* Compact 3D simplex noise port matching the GLSL version            */
-      /* ------------------------------------------------------------------ */
-      var jsNoise = (function() {
-        /* Gradient table for 3D */
-        var grad3 = [
-          [1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],
-          [1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],
-          [0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]
-        ];
-        /* Permutation table (256 entries, doubled to avoid wrapping) */
-        var perm = new Array(512);
-        var p = [151,160,137,91,90,15,131,13,201,95,96,53,194,233,7,225,
-          140,36,103,30,69,142,8,99,37,240,21,10,23,190,6,148,
-          247,120,234,75,0,26,197,62,94,252,219,203,117,35,11,32,
-          57,177,33,88,237,149,56,87,174,20,125,136,171,168,68,175,
-          74,165,71,134,139,48,27,166,77,146,158,231,83,111,229,122,
-          60,211,133,230,220,105,92,41,55,46,245,40,244,102,143,54,
-          65,25,63,161,1,216,80,73,209,76,132,187,208,89,18,169,
-          200,196,135,130,116,188,159,86,164,100,109,198,173,186,3,64,
-          52,217,226,250,124,123,5,202,38,147,118,126,255,82,85,212,
-          207,206,59,227,47,16,58,17,182,189,28,42,223,183,170,213,
-          119,248,152,2,44,154,163,70,221,153,101,155,167,43,172,9,
-          129,22,39,253,19,98,108,110,79,113,224,232,178,185,112,104,
-          218,246,97,228,251,34,242,193,238,210,144,12,191,179,162,241,
-          81,51,145,235,249,14,239,107,49,192,214,31,181,199,106,157,
-          184,84,204,176,115,121,50,45,127,4,150,254,138,236,205,93,
-          222,114,67,29,24,72,243,141,128,195,78,66,215,61,156,180];
-        for (var i = 0; i < 512; i++) perm[i] = p[i & 255];
-
-        function dot3(g, x, y, z) { return g[0]*x + g[1]*y + g[2]*z; }
-
-        /* 3D simplex noise */
-        function noise3(xin, yin, zin) {
-          var F3 = 1.0 / 3.0;
-          var G3 = 1.0 / 6.0;
-          var s = (xin + yin + zin) * F3;
-          var i = Math.floor(xin + s);
-          var j = Math.floor(yin + s);
-          var k = Math.floor(zin + s);
-          var t = (i + j + k) * G3;
-          var X0 = i - t, Y0 = j - t, Z0 = k - t;
-          var x0 = xin - X0, y0 = yin - Y0, z0 = zin - Z0;
-          var i1, j1, k1, i2, j2, k2;
-          if (x0 >= y0) {
-            if (y0 >= z0)      { i1=1; j1=0; k1=0; i2=1; j2=1; k2=0; }
-            else if (x0 >= z0) { i1=1; j1=0; k1=0; i2=1; j2=0; k2=1; }
-            else               { i1=0; j1=0; k1=1; i2=1; j2=0; k2=1; }
-          } else {
-            if (y0 < z0)       { i1=0; j1=0; k1=1; i2=0; j2=1; k2=1; }
-            else if (x0 < z0)  { i1=0; j1=1; k1=0; i2=0; j2=1; k2=1; }
-            else               { i1=0; j1=1; k1=0; i2=1; j2=1; k2=0; }
-          }
-          var x1 = x0 - i1 + G3, y1 = y0 - j1 + G3, z1 = z0 - k1 + G3;
-          var x2 = x0 - i2 + 2*G3, y2 = y0 - j2 + 2*G3, z2 = z0 - k2 + 2*G3;
-          var x3 = x0 - 1 + 3*G3, y3 = y0 - 1 + 3*G3, z3 = z0 - 1 + 3*G3;
-          var ii = i & 255, jj = j & 255, kk = k & 255;
-          var gi0 = perm[ii + perm[jj + perm[kk]]] % 12;
-          var gi1 = perm[ii + i1 + perm[jj + j1 + perm[kk + k1]]] % 12;
-          var gi2 = perm[ii + i2 + perm[jj + j2 + perm[kk + k2]]] % 12;
-          var gi3 = perm[ii + 1 + perm[jj + 1 + perm[kk + 1]]] % 12;
-          var n0, n1, n2, n3;
-          var t0 = 0.6 - x0*x0 - y0*y0 - z0*z0;
-          n0 = t0 < 0 ? 0 : (t0 *= t0, t0 * t0 * dot3(grad3[gi0], x0, y0, z0));
-          var t1 = 0.6 - x1*x1 - y1*y1 - z1*z1;
-          n1 = t1 < 0 ? 0 : (t1 *= t1, t1 * t1 * dot3(grad3[gi1], x1, y1, z1));
-          var t2 = 0.6 - x2*x2 - y2*y2 - z2*z2;
-          n2 = t2 < 0 ? 0 : (t2 *= t2, t2 * t2 * dot3(grad3[gi2], x2, y2, z2));
-          var t3 = 0.6 - x3*x3 - y3*y3 - z3*z3;
-          n3 = t3 < 0 ? 0 : (t3 *= t3, t3 * t3 * dot3(grad3[gi3], x3, y3, z3));
-          return 32 * (n0 + n1 + n2 + n3);
-        }
-
-        return { noise3: noise3 };
-      })();
-
       /* -- JS smoothstep matching GLSL smoothstep -- */
       function sStep(e0, e1, x) {
         var t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
@@ -2191,7 +2124,8 @@
 
       /* ------------------------------------------------------------------ */
       /* Generate particles via Poisson disk sampling                       */
-      /* antigravity: shape=[500,500], density=200, centered by -250        */
+      /* Original: shape=[500,500], center by -250, normalize by /250       */
+      /* Lifecycle seeds match original hash function (lines 4164-4178)     */
       /* ------------------------------------------------------------------ */
       function generateParticles() {
         particles = [];
@@ -2201,7 +2135,7 @@
         var raw = poissonDisk(pdsSize, pdsSize, minDist, maxDist);
         var half = pdsSize / 2;
         for (var i = 0; i < raw.length; i++) {
-          /* Center points: subtract 250, then normalize to [-1..1] range */
+          /* Center and normalize to [-1..1] (original: *(1/250)) */
           var nx = (raw[i][0] - half) / half;
           var ny = (raw[i][1] - half) / half;
           /* Scale x by aspect so particles fill the viewport width */
@@ -2209,19 +2143,20 @@
           particles.push({
             x: nx, y: ny,
             refX: nx, refY: ny,
-            vx: 0, vy: 0,
-            scale: 0.3 + Math.random() * 0.7,
-            baseScale: 0.3 + Math.random() * 0.7,
-            ringScale: 0
+            scale: 0,
+            velocity: 0,
+            /* Per-particle seeds for lifecycle (original: hash of texCoord) */
+            seed: Math.random(),
+            seed2: Math.random()
           });
         }
         posArr = new Float32Array(particles.length * 4);
       }
 
       /* ------------------------------------------------------------------ */
-      /* Simulation: matches original antigravity.google approach            */
-      /* Simple spring toward ref position + cursor proximity value.         */
-      /* Fabric distortion comes from noise in vertex shader, not here.      */
+      /* Simulation: faithful to original morphing system (lines 4169-4229) */
+      /* Lifecycle (fade in/out), spring toward ref, velocity from cursor.  */
+      /* Visual distortion comes from noise in vertex shader, not here.     */
       /* ------------------------------------------------------------------ */
       function simulate() {
         time += 0.016;
@@ -2230,42 +2165,73 @@
         smoothMX += (mouseNX - smoothMX) * 0.06;
         smoothMY += (mouseNY - smoothMY) * 0.06;
 
-        var PROXIMITY_RADIUS = 0.9; /* how far cursor influence reaches */
+        /* Smooth hover transition (original: gsap 0.5s power3.out) */
+        var mouseOnPage = (mouseNX > -90);
+        var hoverTarget = mouseOnPage ? 1.0 : 0.0;
+        hoverProgress += (hoverTarget - hoverProgress) * 0.12;
+
+        var simTime = time * 0.5; /* original: uTime * .5 (line 4181) */
+        var CURSOR_RADIUS = 0.5;  /* radius for velocity/proximity */
 
         for (var i = 0; i < particles.length; i++) {
           var p = particles[i];
+          var prevX = p.x, prevY = p.y;
 
-          /* Distance from particle to smoothed cursor */
-          var dx = p.x - smoothMX;
-          var dy = p.y - smoothMY;
-          var dist = Math.sqrt(dx * dx + dy * dy);
+          /* -- Lifecycle (original lines 4182-4183) -- */
+          var lifeEnd = 3.0 + Math.sin(p.seed2 * 100.0) * 1.0;
+          var lifeTime = (p.seed * 100.0 + simTime) % lifeEnd;
 
-          /* Cursor proximity: 1.0 at cursor, 0.0 at PROXIMITY_RADIUS */
-          var proximity = sStep(PROXIMITY_RADIUS, 0.0, dist);
-
-          /* Spring toward reference position */
-          var toRefX = p.refX - p.x;
-          var toRefY = p.refY - p.y;
-          var refDist = Math.sqrt(toRefX * toRefX + toRefY * toRefY);
-          if (refDist > 0.001) {
-            var springStrength = sStep(0.0, 0.15, refDist);
-            p.x += (toRefX / refDist) * 0.01 * springStrength;
-            p.y += (toRefY / refDist) * 0.01 * springStrength;
+          /* Respawn when lifecycle resets (original lines 4203-4207) */
+          if (lifeTime < 0.01) {
+            p.x = p.refX;
+            p.y = p.refY;
+            prevX = p.refX;
+            prevY = p.refY;
+            p.scale = 0;
           }
 
-          /* Smooth proximity tracking (for scale and vertex shader) */
-          p.ringScale += (proximity - p.ringScale) * 0.1;
+          /* -- Spring toward reference (original lines 4190-4201) -- */
+          var toX = p.refX - p.x;
+          var toY = p.refY - p.y;
+          var dist = Math.sqrt(toX * toX + toY * toY);
+          var distStrength = sStep(DIST_RADIUS, 0.0, dist);
 
-          /* Scale: grow slightly near cursor */
-          var targetScale = p.baseScale + p.ringScale * 0.3;
-          p.scale += (targetScale - p.scale) * 0.1;
+          if (dist > 0.005) {
+            var dirX = (toX / dist) * 0.01;
+            var dirY = (toY / dist) * 0.01;
+            p.x += dirX * distStrength;
+            p.y += dirY * distStrength;
+          }
 
-          /* Pack into attribute buffer: x, y, scale, cursorProximity */
+          /* -- Integration with 0.2 damping (original lines 4218-4221) -- */
+          var diffX = (p.x - prevX) * 0.2;
+          var diffY = (p.y - prevY) * 0.2;
+          p.x = prevX + diffX;
+          p.y = prevY + diffY;
+
+          /* -- Distance to cursor (for velocity and scale boost) -- */
+          var cdx = p.x - smoothMX;
+          var cdy = p.y - smoothMY;
+          var cursorDist = Math.sqrt(cdx * cdx + cdy * cdy);
+
+          /* -- Scale: lifecycle curve (original lines 4209-4216) -- */
+          var targetScale = sStep(0.01, 0.5, lifeTime)
+                          - sStep(0.5, 1.0, lifeTime / lifeEnd);
+          /* Cursor scale boost (adapted: localized near cursor) */
+          var cursorProx = sStep(CURSOR_RADIUS, 0.0, cursorDist);
+          targetScale += cursorProx * 0.5 * hoverProgress;
+          var scaleDiff = (targetScale - p.scale) * 0.1;
+          p.scale += scaleDiff;
+
+          /* -- Velocity: cursor proximity (original line 4223, adapted) -- */
+          p.velocity = sStep(CURSOR_RADIUS, 0.001, cursorDist) * hoverProgress;
+
+          /* Pack: x, y, scale, velocity */
           var j = i * 4;
           posArr[j]     = p.x;
           posArr[j + 1] = p.y;
           posArr[j + 2] = p.scale;
-          posArr[j + 3] = p.ringScale; /* passed to vertex shader as proximity */
+          posArr[j + 3] = p.velocity;
         }
       }
 
@@ -2277,6 +2243,7 @@
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform1f(uTime, time);
         gl.uniform1f(uAspect, aspect);
+        gl.uniform1f(uIsHovering, hoverProgress);
         gl.uniform2f(uRingPos, smoothMX, smoothMY);
         gl.uniform2f(uRez, canvas.width, canvas.height);
 
