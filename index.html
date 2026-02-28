@@ -67,6 +67,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-direction: column;
+      gap: 1.5rem;
       transition: opacity 0.6s ease, visibility 0.6s ease;
     }
     .page-loader.loaded {
@@ -74,99 +76,22 @@
       visibility: hidden;
       pointer-events: none;
     }
-    .page-loader .loader-border {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .loader-trace {
-      fill: none;
-      stroke: #22d3ee;
-      stroke-width: 4;
-      stroke-linecap: square;
-      stroke-dasharray: 120 9999;
-      animation: trace-perimeter 1.8s linear infinite;
-      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.5));
-    }
-    .loader-trace.reverse {
-      stroke: #f59e0b;
-      stroke-dasharray: 80 9999;
-      animation: trace-perimeter-reverse 2.2s linear infinite;
-      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.5));
-    }
-    .loader-center {
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.5rem;
-    }
-    .loader-mobius {
-      width: 160px;
-      height: 90px;
-      animation: loader-breathe 2s ease-in-out infinite;
-      filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.4));
-    }
-    .loader-mobius .strip-back {
-      fill: rgba(34, 211, 238, 0.15);
-      stroke: rgba(34, 211, 238, 0.3);
-      stroke-width: 0.8;
-    }
-    .loader-mobius .strip-mid {
-      fill: rgba(34, 211, 238, 0.35);
-      stroke: rgba(34, 211, 238, 0.5);
-      stroke-width: 0.8;
-    }
-    .loader-mobius .strip-front {
-      fill: rgba(34, 211, 238, 0.7);
-      stroke: #22d3ee;
-      stroke-width: 1;
-    }
-    .loader-mobius .strip-highlight {
-      fill: none;
-      stroke: #67e8f9;
-      stroke-width: 0.6;
-      stroke-linecap: round;
-      opacity: 0.9;
-    }
-    .loader-mobius .strip-draw {
-      fill: none;
-      stroke: #22d3ee;
-      stroke-width: 1.2;
-      stroke-linecap: round;
-      stroke-dasharray: 300;
-      stroke-dashoffset: 300;
-      animation: draw-strip 2s ease-in-out infinite alternate;
+    #mobius-canvas {
+      width: 280px;
+      height: 280px;
     }
     .loader-text {
       font-family: 'Inter', system-ui, sans-serif;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 500;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.25em;
       text-transform: uppercase;
-      color: rgba(34, 211, 238, 0.6);
+      color: rgba(34, 211, 238, 0.5);
       animation: pulse-text 1.5s ease-in-out infinite;
-    }
-    @keyframes draw-strip {
-      0% { stroke-dashoffset: 300; }
-      100% { stroke-dashoffset: 0; }
-    }
-    @keyframes loader-breathe {
-      0%, 100% { transform: scale(1); opacity: 0.7; }
-      50% { transform: scale(1.08); opacity: 1; }
     }
     @keyframes pulse-text {
       0%, 100% { opacity: 0.3; }
-      50% { opacity: 0.8; }
-    }
-    @keyframes trace-perimeter {
-      0% { stroke-dashoffset: 0; }
-      100% { stroke-dashoffset: -9999; }
-    }
-    @keyframes trace-perimeter-reverse {
-      0% { stroke-dashoffset: -9999; }
-      100% { stroke-dashoffset: 0; }
+      50% { opacity: 0.7; }
     }
 
     /* ===== GLITCH TEXT ===== */
@@ -191,7 +116,7 @@
       clip-path: inset(0 0 65% 0);
     }
     .glitch::after {
-      color: #f59e0b;
+      color: #a78bfa;
       animation: glitch-shift-2 3s infinite linear alternate-reverse;
       clip-path: inset(65% 0 0 0);
     }
@@ -230,8 +155,8 @@
       --accent: #22d3ee;
       --accent-hover: #67e8f9;
       --accent-glow: rgba(34, 211, 238, 0.12);
-      --gold: #f59e0b;
-      --gold-subtle: rgba(245, 158, 11, 0.1);
+      --gold: #a78bfa;
+      --gold-subtle: rgba(167, 139, 250, 0.08);
       --border: rgba(34, 211, 238, 0.08);
       --border-hover: rgba(34, 211, 238, 0.2);
       --font-display: 'Instrument Serif', Georgia, serif;
@@ -326,32 +251,10 @@
       font-size: 0.95rem;
     }
     .nav-logo {
-      width: 38px;
+      width: 34px;
       height: 22px;
       flex-shrink: 0;
-      filter: drop-shadow(0 0 3px rgba(34, 211, 238, 0.3));
-    }
-    .nav-logo .strip-back {
-      fill: rgba(34, 211, 238, 0.12);
-      stroke: rgba(34, 211, 238, 0.25);
-      stroke-width: 1;
-    }
-    .nav-logo .strip-mid {
-      fill: rgba(34, 211, 238, 0.3);
-      stroke: rgba(34, 211, 238, 0.5);
-      stroke-width: 1;
-    }
-    .nav-logo .strip-front {
-      fill: rgba(34, 211, 238, 0.65);
-      stroke: var(--accent);
-      stroke-width: 1.2;
-    }
-    .nav-logo .strip-highlight {
-      fill: none;
-      stroke: #67e8f9;
-      stroke-width: 0.8;
-      stroke-linecap: round;
-      opacity: 0.8;
+      filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.3));
     }
     .nav-links {
       display: flex;
@@ -1165,43 +1068,31 @@
 
   <!-- ===== PAGE LOADER ===== -->
   <div class="page-loader" id="pageLoader">
-    <svg class="loader-border" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-      <rect class="loader-trace" x="2" y="2" width="996" height="996" rx="0" pathLength="9999"/>
-      <rect class="loader-trace reverse" x="2" y="2" width="996" height="996" rx="0" pathLength="9999"/>
-    </svg>
-    <div class="loader-center">
-      <svg class="loader-mobius" viewBox="0 0 120 65">
-        <!-- Back layer: the strip passing behind -->
-        <path class="strip-back" d="M28 52 C14 48, 4 38, 6 28 C8 18, 18 12, 30 14"/>
-        <path class="strip-back" d="M90 14 C102 18, 112 28, 110 38 C108 48, 98 52, 86 50"/>
-        <!-- Mid layer: the twist sections -->
-        <path class="strip-mid" d="M30 14 C36 8, 46 4, 54 12 L60 22"/>
-        <path class="strip-mid" d="M86 50 C80 56, 70 60, 62 52 L56 42"/>
-        <!-- Front layer: the strip passing over (the twist crossover) -->
-        <path class="strip-front" d="M60 22 C64 14, 72 8, 82 10 C94 13, 104 22, 104 33 C104 44, 96 52, 86 50"/>
-        <path class="strip-front" d="M56 42 C52 50, 44 56, 34 54 C22 51, 12 42, 12 31 C12 20, 20 12, 30 14"/>
-        <!-- Edge highlights for 3D depth -->
-        <path class="strip-highlight" d="M30 12 C36 6, 48 2, 56 11 C64 12, 74 6, 84 9 C96 12, 106 22, 106 33"/>
-        <path class="strip-highlight" d="M86 52 C78 58, 68 62, 60 53 C52 54, 42 58, 32 55 C20 52, 10 42, 10 31"/>
-        <!-- Animated draw-on outline -->
-        <path class="strip-draw" d="M60 22 C64 14, 72 8, 82 10 C94 13, 104 22, 104 33 C104 44, 96 52, 86 50 C80 56, 70 60, 62 52 L56 42 C52 50, 44 56, 34 54 C22 51, 12 42, 12 31 C12 20, 20 12, 30 14 C36 8, 46 4, 54 12Z" pathLength="300"/>
-      </svg>
-      <span class="loader-text">Loading</span>
-    </div>
+    <canvas id="mobius-canvas" width="560" height="560"></canvas>
+    <span class="loader-text">Loading</span>
   </div>
 
   <!-- ===== NAV ===== -->
   <nav id="nav">
     <div class="nav-inner">
       <a href="#" class="nav-brand">
-        <svg class="nav-logo" viewBox="0 0 120 65">
-          <path class="strip-back" d="M28 52 C14 48, 4 38, 6 28 C8 18, 18 12, 30 14"/>
-          <path class="strip-back" d="M90 14 C102 18, 112 28, 110 38 C108 48, 98 52, 86 50"/>
-          <path class="strip-mid" d="M30 14 C36 8, 46 4, 54 12 L60 22"/>
-          <path class="strip-mid" d="M86 50 C80 56, 70 60, 62 52 L56 42"/>
-          <path class="strip-front" d="M60 22 C64 14, 72 8, 82 10 C94 13, 104 22, 104 33 C104 44, 96 52, 86 50"/>
-          <path class="strip-front" d="M56 42 C52 50, 44 56, 34 54 C22 51, 12 42, 12 31 C12 20, 20 12, 30 14"/>
-          <path class="strip-highlight" d="M30 12 C36 6, 48 2, 56 11 C64 12, 74 6, 84 9 C96 12, 106 22, 106 33"/>
+        <svg class="nav-logo" viewBox="0 0 100 60">
+          <defs>
+            <linearGradient id="nav-g1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.3"/>
+            </linearGradient>
+            <linearGradient id="nav-g2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.2"/>
+            </linearGradient>
+          </defs>
+          <!-- Back pass (behind the twist) -->
+          <path d="M50 30 C50 14, 28 4, 14 14 C2 22, 2 42, 14 48 C24 53, 42 46, 50 30" fill="url(#nav-g2)" stroke="rgba(34,211,238,0.3)" stroke-width="0.5"/>
+          <!-- Front pass (over the twist) -->
+          <path d="M50 30 C50 14, 72 4, 86 14 C98 22, 98 42, 86 48 C76 53, 58 46, 50 30" fill="url(#nav-g1)" stroke="#22d3ee" stroke-width="0.8"/>
+          <!-- Specular highlight -->
+          <path d="M54 16 C64 8, 80 8, 90 18" fill="none" stroke="#67e8f9" stroke-width="0.7" stroke-linecap="round" opacity="0.6"/>
         </svg>
         <span>Closed Loop</span>
       </a>
@@ -1666,14 +1557,126 @@
   </footer>
 
   <script>
-    /* ===== PAGE LOADER DISMISS ===== */
-    window.addEventListener('load', function() {
-      var loader = document.getElementById('pageLoader');
-      if (loader) {
-        setTimeout(function() { loader.classList.add('loaded'); }, 300);
-        setTimeout(function() { loader.remove(); }, 900);
+    /* ===== 3D MOBIUS STRIP LOADER ===== */
+    (function() {
+      var canvas = document.getElementById('mobius-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var W = canvas.width, H = canvas.height;
+      var cx = W / 2, cy = H / 2;
+      var running = true;
+      var angle = 0;
+
+      /* Parametric Mobius strip: generate quad mesh */
+      var uSteps = 80, vSteps = 6;
+      var R = 100; /* major radius */
+      var halfW = 40; /* half-width of the strip */
+
+      function mobius(u, v) {
+        var x = (R + v * Math.cos(u / 2)) * Math.cos(u);
+        var y = (R + v * Math.cos(u / 2)) * Math.sin(u);
+        var z = v * Math.sin(u / 2);
+        return [x, y, z];
       }
-    });
+
+      /* Rotation matrices */
+      function rotateY(p, a) {
+        var c = Math.cos(a), s = Math.sin(a);
+        return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c];
+      }
+      function rotateX(p, a) {
+        var c = Math.cos(a), s = Math.sin(a);
+        return [p[0], p[1] * c - p[2] * s, p[1] * s + p[2] * c];
+      }
+
+      /* Project 3D to 2D with perspective */
+      function project(p) {
+        var d = 400;
+        var scale = d / (d + p[2]);
+        return [cx + p[0] * scale, cy + p[1] * scale, p[2], scale];
+      }
+
+      /* Build quads */
+      function buildQuads(t) {
+        var quads = [];
+        for (var i = 0; i < uSteps; i++) {
+          var u0 = (i / uSteps) * Math.PI * 2;
+          var u1 = ((i + 1) / uSteps) * Math.PI * 2;
+          for (var j = 0; j < vSteps; j++) {
+            var v0 = -halfW + (j / vSteps) * halfW * 2;
+            var v1 = -halfW + ((j + 1) / vSteps) * halfW * 2;
+            var p0 = mobius(u0, v0), p1 = mobius(u1, v0);
+            var p2 = mobius(u1, v1), p3 = mobius(u0, v1);
+            /* Rotate */
+            var tiltX = 0.4;
+            p0 = rotateX(rotateY(p0, t), tiltX);
+            p1 = rotateX(rotateY(p1, t), tiltX);
+            p2 = rotateX(rotateY(p2, t), tiltX);
+            p3 = rotateX(rotateY(p3, t), tiltX);
+            /* Face normal for lighting */
+            var e1 = [p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]];
+            var e2 = [p3[0]-p0[0], p3[1]-p0[1], p3[2]-p0[2]];
+            var nx = e1[1]*e2[2] - e1[2]*e2[1];
+            var ny = e1[2]*e2[0] - e1[0]*e2[2];
+            var nz = e1[0]*e2[1] - e1[1]*e2[0];
+            var nl = Math.sqrt(nx*nx + ny*ny + nz*nz) || 1;
+            nz /= nl;
+            /* Average z for depth sort */
+            var avgZ = (p0[2] + p1[2] + p2[2] + p3[2]) / 4;
+            /* Lighting: directional + ambient */
+            var light = Math.abs(nz) * 0.7 + 0.3;
+            quads.push({
+              pts: [project(p0), project(p1), project(p2), project(p3)],
+              z: avgZ,
+              light: light,
+              u: i / uSteps
+            });
+          }
+        }
+        quads.sort(function(a, b) { return b.z - a.z; });
+        return quads;
+      }
+
+      function draw() {
+        if (!running) return;
+        ctx.clearRect(0, 0, W, H);
+        angle += 0.012;
+        var quads = buildQuads(angle);
+        for (var i = 0; i < quads.length; i++) {
+          var q = quads[i];
+          var l = q.light;
+          /* Cyan color with lighting */
+          var r = Math.round(34 * l * 0.4);
+          var g = Math.round(211 * l * 0.85);
+          var b = Math.round(238 * l);
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0][0], q.pts[0][1]);
+          ctx.lineTo(q.pts[1][0], q.pts[1][1]);
+          ctx.lineTo(q.pts[2][0], q.pts[2][1]);
+          ctx.lineTo(q.pts[3][0], q.pts[3][1]);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',0.85)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(' + Math.min(r+30,255) + ',' + Math.min(g+20,255) + ',' + Math.min(b+10,255) + ',0.3)';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+
+      /* Dismiss loader after page load */
+      window.addEventListener('load', function() {
+        var loader = document.getElementById('pageLoader');
+        if (loader) {
+          setTimeout(function() {
+            loader.classList.add('loaded');
+            running = false;
+          }, 400);
+          setTimeout(function() { loader.remove(); }, 1100);
+        }
+      });
+    })();
 
     /* ===== TYPEWRITER ===== */
     (function() {
