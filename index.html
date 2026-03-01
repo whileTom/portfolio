@@ -1689,100 +1689,26 @@
       var uColor1, uColor2, uColor3;
 
       /* ------------------------------------------------------------------ */
-      /* Vertex shader: noise displacement only (hero sim lines 4436-4453)  */
-      /* Ring/scale handled in JS simulation. This just warps positions.    */
+      /* Vertex shader: dead simple, matches original hero (lines 4494-4509) */
+      /* All displacement/noise is in the JS simulation, not here.           */
       /* ------------------------------------------------------------------ */
       var VERT = [
         'precision highp float;',
-        'attribute vec4 aPos;', /* xy=pos, z=scale, w=velocity */
+        'attribute vec4 aPos;', /* xy=finalPos from sim, z=scale, w=velocity */
         '',
         'uniform float uAspect;',
         'uniform float uParticleScale;',
         'uniform float uPixelRatio;',
-        'uniform float uTime;',
         '',
         'varying float vScale;',
         'varying vec2 vLocalPos;',
         'varying vec2 vScreenPos;',
         '',
-        /* Inline simplex noise for vertex shader (Ashima Arts 3D) */
-        'vec3 mod289v(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }',
-        'vec4 mod289v4(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }',
-        'vec4 permutev(vec4 x) { return mod289v4(((x * 34.0) + 1.0) * x); }',
-        'vec4 taylorInvSqrtV(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }',
-        'float snoise(vec3 v) {',
-        '  const vec2 C = vec2(1.0/6.0, 1.0/3.0);',
-        '  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);',
-        '  vec3 i = floor(v + dot(v, C.yyy));',
-        '  vec3 x0 = v - i + dot(i, C.xxx);',
-        '  vec3 g = step(x0.yzx, x0.xyz);',
-        '  vec3 l = 1.0 - g;',
-        '  vec3 i1 = min(g.xyz, l.zxy);',
-        '  vec3 i2 = max(g.xyz, l.zxy);',
-        '  vec3 x1 = x0 - i1 + C.xxx;',
-        '  vec3 x2 = x0 - i2 + C.yyy;',
-        '  vec3 x3 = x0 - D.yyy;',
-        '  i = mod289v(i);',
-        '  vec4 p = permutev(permutev(permutev(',
-        '    i.z + vec4(0.0, i1.z, i2.z, 1.0))',
-        '    + i.y + vec4(0.0, i1.y, i2.y, 1.0))',
-        '    + i.x + vec4(0.0, i1.x, i2.x, 1.0));',
-        '  float n_ = 1.0/7.0;',
-        '  vec3 ns = n_ * D.wyz - D.xzx;',
-        '  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);',
-        '  vec4 x_ = floor(j * ns.z);',
-        '  vec4 y_ = floor(j - 7.0 * x_);',
-        '  vec4 x = x_ * ns.x + ns.yyyy;',
-        '  vec4 y = y_ * ns.x + ns.yyyy;',
-        '  vec4 h = 1.0 - abs(x) - abs(y);',
-        '  vec4 b0 = vec4(x.xy, y.xy);',
-        '  vec4 b1 = vec4(x.zw, y.zw);',
-        '  vec4 s0 = floor(b0) * 2.0 + 1.0;',
-        '  vec4 s1 = floor(b1) * 2.0 + 1.0;',
-        '  vec4 sh = -step(h, vec4(0.0));',
-        '  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;',
-        '  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;',
-        '  vec3 p0 = vec3(a0.xy, h.x);',
-        '  vec3 p1 = vec3(a0.zw, h.y);',
-        '  vec3 p2 = vec3(a1.xy, h.z);',
-        '  vec3 p3 = vec3(a1.zw, h.w);',
-        '  vec4 norm = taylorInvSqrtV(',
-        '    vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));',
-        '  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;',
-        '  vec4 m = max(0.6 - vec4(',
-        '    dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);',
-        '  m = m * m;',
-        '  return 42.0 * dot(m*m,',
-        '    vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));',
-        '}',
-        '',
         'void main() {',
-        '  vec2 pos = aPos.xy;',
-        '  float time = uTime * 0.5;',
-        '',
-        '  /* Noise displacement (hero sim lines 4436-4453, on refPos) */',
-        '  /* Mid-scale noise (freq 4x, amp 0.03) */',
-        '  float n1 = snoise(vec3(pos * 4.0 + vec2(88.494, 32.44), time * 0.35));',
-        '  float n2 = snoise(vec3(pos * 4.0 + vec2(50.904, 120.95), time * 0.35));',
-        '  pos.x += n1 * 0.03;',
-        '  pos.y += n2 * 0.03;',
-        '',
-        '  /* Close-scale noise (freq 20x, amp 0.005) */',
-        '  float n3 = snoise(vec3(pos * 20.0 + vec2(18.49, 72.97), time * 0.5));',
-        '  float n4 = snoise(vec3(pos * 20.0 + vec2(50.90, 120.95), time * 0.5));',
-        '  pos.x += n3 * 0.005;',
-        '  pos.y += n4 * 0.005;',
-        '',
-        '  /* Sin/cos wave (lines 4452-4453) */',
-        '  pos.x += sin(pos.x * 20.0 + time * 4.0) * 0.02;',
-        '  pos.y += cos(pos.y * 20.0 + time * 3.0) * 0.02;',
-        '',
         '  vScale = aPos.z;',
-        '  vLocalPos = pos;',
-        '  gl_Position = vec4(pos.x / uAspect, pos.y, 0.0, 1.0);',
+        '  vLocalPos = aPos.xy;',
+        '  gl_Position = vec4(aPos.x / uAspect, aPos.y, 0.0, 1.0);',
         '  vScreenPos = gl_Position.xy;',
-        '',
-        '  /* PointSize: hero = vScale * 7 * (dpr * 0.5) * particleScale */',
         '  gl_PointSize = (vScale * 7.0) * (uPixelRatio * 0.5) * uParticleScale;',
         '}'
       ].join('\n');
@@ -2132,8 +2058,8 @@
           /* Scale x by aspect so particles fill the viewport width */
           nx *= aspect;
           particles.push({
+            x: nx, y: ny, /* position state (original: pFrame.xy = finalPos) */
             refX: nx, refY: ny,
-            dx: 0, dy: 0, /* accumulated displacement (original: pFrame.xy) */
             scale: 0,
             velocity: 0,
             /* Per-particle seeds for lifecycle (original: hash of texCoord) */
@@ -2286,10 +2212,11 @@
           var cpX = p.refX;
           var cpY = p.refY;
 
-          /* line 4413-4414: pos = pFrame.xy * 0.8 (decay accumulated displacement) */
-          /* Original stores raw displacement in pFrame.xy, NOT finalPos */
-          var posX = p.dx * 0.8;
-          var posY = p.dy * 0.8;
+          /* line 4413-4414: pos = pFrame.xy * 0.8 */
+          /* Original stores FINALPOS in pFrame.xy (line 4473), not raw displacement */
+          /* Reading finalPos back and decaying creates the feedback loop */
+          var posX = p.x * 0.8;
+          var posY = p.y * 0.8;
 
           /* Per-particle ring radius jitter: breaks the perfect circle */
           var pRingR = ringRadius + (p.seed - 0.5) * 0.06;
@@ -2335,10 +2262,17 @@
           var tAmbient = Math.pow((nS + 1.5) * 0.5, 2) * 0.6;
           var tFinal = (t - tAmbient) * hoverProgress + tAmbient;
 
-          /* lines 4436-4448: compute noise displacement (disp) for ring push direction */
-          /* Original includes disp in ring displacement so push isn't perfectly radial */
+          /* lines 4436-4448: compute noise displacement (disp) */
+          /* Mid-scale noise */
           var dispX = simplex3D(cpX * 4 + 88.494, cpY * 4 + 32.44, simTime * 0.35) * 0.03;
           var dispY = simplex3D(cpX * 4 + 50.904, cpY * 4 + 120.95, simTime * 0.35) * 0.03;
+          /* Close-scale noise */
+          dispX += simplex3D(cpX * 20 + 18.49, cpY * 20 + 72.97, simTime * 0.5) * 0.005;
+          dispY += simplex3D(cpX * 20 + 50.90, cpY * 20 + 120.95, simTime * 0.5) * 0.005;
+          /* lines 4452-4453: sin/cos wave, damped near cursor */
+          var distClamp = Math.min(Math.max(dist, 0), 1);
+          dispX += Math.sin(p.refX * 20 + simTime * 4) * 0.02 * distClamp;
+          dispY += Math.cos(p.refY * 20 + simTime * 3) * 0.02 * distClamp;
 
           /* line 4455: ring displacement into accumulated pos */
           /* pos -= (uRingPos - (curentPos + disp)) * pow(t2, .75) * ringDisp */
@@ -2346,24 +2280,23 @@
           posX -= (smoothMX - (cpX + dispX)) * t2_75 * ringDisp * hoverProgress;
           posY -= (smoothMY - (cpY + dispY)) * t2_75 * ringDisp * hoverProgress;
 
-          /* Store raw displacement (original GPGPU stores pos.xy, NOT finalPos) */
-          /* This enables proper accumulation: steady-state = push / (1 - 0.8) = 5x */
-          p.dx = posX;
-          p.dy = posY;
-
           /* lines 4462-4464: scale smoothing */
           var scaleDiff = (tFinal - scale) * 0.2;
           scale += scaleDiff;
 
           /* line 4468: finalPos = curentPos + disp + (pos * .25) */
-          /* disp (noise displacement) is added in vertex shader */
-          var finalX = cpX + posX * 0.25;
-          var finalY = cpY + posY * 0.25;
+          /* disp IS part of finalPos (feeds back next frame via pFrame.xy) */
+          var finalX = cpX + dispX + posX * 0.25;
+          var finalY = cpY + dispY + posY * 0.25;
 
           /* lines 4470-4471: velocity from scale */
           velocity *= 0.5;
           velocity += scale * 0.25;
 
+          /* Store finalPos back (original line 4473: gl_FragColor = vec4(finalPos,...)) */
+          /* This IS the feedback: next frame reads p.x/p.y as pFrame.xy */
+          p.x = finalX;
+          p.y = finalY;
           p.scale = scale;
           p.velocity = velocity;
 
