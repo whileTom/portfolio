@@ -2346,16 +2346,6 @@
           posX -= (smoothMX - (cpX + dispX)) * t2_75 * ringDisp * hoverProgress;
           posY -= (smoothMY - (cpY + dispY)) * t2_75 * ringDisp * hoverProgress;
 
-          /* Broad gravitational-lens push: displaces particles within cursor vicinity */
-          /* Creates the "space-time fabric warp" effect -- smooth radial push outward */
-          if (dist < 0.35 && hoverProgress > 0.01) {
-            var lensFalloff = 1.0 - sStep(0.02, 0.35, dist);
-            var pushStr = lensFalloff * 0.12 * hoverProgress;
-            var invD = 1.0 / (dist + 0.01);
-            posX += dx * invD * pushStr;
-            posY += dy * invD * pushStr;
-          }
-
           /* Store raw displacement (original GPGPU stores pos.xy, NOT finalPos) */
           /* This enables proper accumulation: steady-state = push / (1 - 0.8) = 5x */
           p.dx = posX;
