@@ -13,7 +13,7 @@
   <meta name="twitter:title" content="Tom Kunkel - Senior Software Engineer">
   <meta name="twitter:description" content="Senior software engineer and independent builder. Healthcare, AI, and enterprise software.">
   <link rel="canonical" href="https://closedloop.enterprises">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d13'/%3E%3Cpath d='M16.5 12.5 C18 10,20.5 8.5,23 9.5 C26 10.5,28 13,27.5 16 C27 19,25 21,23 21.5' fill='rgba(34,211,238,0.5)' stroke='%2322d3ee' stroke-width='1.2'/%3E%3Cpath d='M15.5 19.5 C14 22,11.5 23.5,9 22.5 C6 21.5,4 19,4.5 16 C5 13,7 11,9 10.5' fill='rgba(34,211,238,0.5)' stroke='%2322d3ee' stroke-width='1.2'/%3E%3Cpath d='M9 10.5 C11 8,14 7,16.5 12.5' fill='rgba(34,211,238,0.2)' stroke='rgba(34,211,238,0.4)' stroke-width='0.8'/%3E%3Cpath d='M23 21.5 C21 24,18 25,15.5 19.5' fill='rgba(34,211,238,0.2)' stroke='rgba(34,211,238,0.4)' stroke-width='0.8'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23030305'/%3E%3Cdefs%3E%3CclipPath id='cl'%3E%3Crect x='0' y='0' width='16' height='32'/%3E%3C/clipPath%3E%3C/defs%3E%3Cellipse cx='16' cy='12.5' rx='12' ry='6' fill='none' stroke='%2322d3ee' stroke-width='1.5'/%3E%3Cellipse cx='16' cy='19.5' rx='12' ry='6' fill='none' stroke='%230e7490' stroke-width='1.5'/%3E%3Cellipse cx='16' cy='12.5' rx='12' ry='6' fill='none' stroke='%2322d3ee' stroke-width='1.5' clip-path='url(%23cl)'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -72,7 +72,7 @@
       position: fixed;
       inset: 0;
       z-index: 99999;
-      background: #0b0d13;
+      background: #030305;
       transition: opacity 0.6s ease, visibility 0.6s ease;
     }
     .page-loader.loaded {
@@ -161,18 +161,18 @@
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
-      --bg: #0b0d13;
-      --bg-card: #111520;
-      --bg-elevated: #171c2a;
-      --bg-glass: rgba(11, 13, 19, 0.8);
+      --bg: #030305;
+      --bg-card: rgba(7, 9, 16, 0.5);
+      --bg-elevated: rgba(10, 12, 20, 0.45);
+      --bg-glass: rgba(3, 3, 5, 0.9);
       --fg: #edf0f7;
       --fg-muted: #9ba3b8;
       --fg-subtle: #5f6780;
       --accent: #22d3ee;
       --accent-hover: #67e8f9;
-      --accent-glow: rgba(34, 211, 238, 0.12);
+      --accent-glow: rgba(34, 211, 238, 0.06);
       --gold: #a78bfa;
-      --gold-subtle: rgba(167, 139, 250, 0.08);
+      --gold-subtle: rgba(167, 139, 250, 0.04);
       --border: rgba(34, 211, 238, 0.08);
       --border-hover: rgba(34, 211, 238, 0.2);
       --font-display: 'Basement Grotesque', 'Satoshi', system-ui, sans-serif;
@@ -381,26 +381,25 @@
       pointer-events: none;
       z-index: 0;
     }
-    /* Subtle gradient glow behind hero */
-    .hero::before {
-      content: '';
-      position: absolute;
-      top: 10%;
-      left: -10%;
-      width: 50%;
-      height: 60%;
-      background: radial-gradient(ellipse, var(--accent-glow) 0%, transparent 70%);
+    /* Subtle gradient glows -- fixed position, never clipped */
+    .glow-accent, .glow-gold {
+      position: fixed;
       pointer-events: none;
+      z-index: 0;
     }
-    .hero::after {
-      content: '';
-      position: absolute;
-      bottom: 5%;
-      right: -5%;
-      width: 40%;
-      height: 50%;
-      background: radial-gradient(ellipse, var(--gold-subtle) 0%, transparent 70%);
-      pointer-events: none;
+    .glow-accent {
+      top: -30%;
+      left: -25%;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse, rgba(34, 211, 238, 0.02) 0%, transparent 50%);
+    }
+    .glow-gold {
+      bottom: -30%;
+      right: -25%;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(ellipse, rgba(167, 139, 250, 0.015) 0%, transparent 50%);
     }
     .hero .container {
       position: relative;
@@ -472,19 +471,19 @@
     .terminal {
       width: 100%;
       max-width: 460px;
-      background: #0c0c14;
-      border: 1px solid var(--border);
+      background: rgba(8, 8, 14, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.03);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.03);
+      box-shadow: none;
     }
     .terminal-bar {
       display: flex;
       align-items: center;
       gap: 6px;
       padding: 0.75rem 1rem;
-      background: #111119;
-      border-bottom: 1px solid var(--border);
+      background: rgba(12, 12, 20, 0.2);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
     }
     .terminal-dot {
       width: 10px;
@@ -1124,6 +1123,8 @@
   </style>
 </head>
 <body>
+  <div class="glow-accent"></div>
+  <div class="glow-gold"></div>
 
   <!-- ===== PAGE LOADER ===== -->
   <div class="page-loader" id="pageLoader">
@@ -1661,18 +1662,32 @@
       reveals.forEach(function(el) { observer.observe(el); });
     })();
 
+    /* -- Global debug logger: writes to the terminal div in the hero -- */
+    window._pDbg = function(msg) {
+      console.log('[particles]', msg);
+      var t = document.getElementById('terminal');
+      if (t) {
+        var d = document.createElement('div');
+        d.style.color = '#6366f1';
+        d.textContent = '[dbg] ' + msg;
+        t.appendChild(d);
+      }
+    };
+
     /* ===== PARTICLES (WebGL, Poisson disk, lifecycle, noise fabric) ===== */
     /* Faithful to antigravity.google morphing particle system (lines 4099-4380) */
-    (function() {
+    (function() { try {
       var canvas = document.getElementById('heroParticles');
-      if (!canvas) return;
-      var gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: false})
+      if (!canvas) { window._pDbg('No canvas'); return; }
+      var gl = canvas.getContext('webgl2', {alpha: true, premultipliedAlpha: false})
+            || canvas.getContext('webgl', {alpha: true, premultipliedAlpha: false})
             || canvas.getContext('experimental-webgl', {alpha: true, premultipliedAlpha: false});
-      if (!gl) { console.warn('[particles] No WebGL'); return; }
+      if (!gl) { window._pDbg('No WebGL context -- try restarting Chrome or incognito window'); return; }
+      window._pDbg('GL: ' + (gl instanceof WebGL2RenderingContext ? 'WebGL2' : 'WebGL1'));
 
       /* -- Config (from antigravity.google hero particle system) -- */
-      var DENSITY = 100;
-      var PARTICLE_SCALE = 2.0;
+      var DENSITY = 48;
+      var PARTICLE_SCALE = 1.1; /* scaled by viewport in resize handler */
       var COLOR1 = [113/255, 137/255, 255/255]; // #7189ff
       var COLOR2 = [48/255, 116/255, 249/255];  // #3074f9
       var COLOR3 = [0, 0, 0];                    // #000000
@@ -1680,7 +1695,8 @@
       var aspect = 1;
       var pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
       var mouseNX = -99, mouseNY = -99;
-      var smoothMX = -99, smoothMY = -99;
+      var mouseActive = false;
+      var smoothMX = 0, smoothMY = 0; /* start at center */
       var hoverProgress = 0; /* smooth 0-1 hover state (original: gsap 0.5s tween) */
       var time = 0;
       var particles = [];
@@ -1709,7 +1725,7 @@
         '  vLocalPos = aPos.xy;',
         '  gl_Position = vec4(aPos.x / uAspect, aPos.y, 0.0, 1.0);',
         '  vScreenPos = gl_Position.xy;',
-        '  gl_PointSize = (vScale * 7.0) * (uPixelRatio * 0.5) * uParticleScale;',
+        '  gl_PointSize = (vScale * 8.0) * (uPixelRatio * 0.5) * uParticleScale;',
         '}'
       ].join('\n');
 
@@ -1870,8 +1886,14 @@
         '  float noiseColor = snoise(vec3(vLocalPos * 2.0 + vec2(74.664, 91.556), uTime * 0.5));',
         '  noiseColor = (noiseColor + 1.0) * 0.5;',
         '',
-        '  /* UV from point sprite */',
-        '  vec2 uv = gl_PointCoord.xy - vec2(0.5);',
+        '  /* Angle from particle to ring center (cursor) */',
+        '  float angle = atan(vLocalPos.y - uRingPos.y, vLocalPos.x - uRingPos.x);',
+        '',
+        '  /* UV from point sprite, rotated toward cursor */',
+        '  vec2 uv = gl_PointCoord.xy;',
+        '  uv -= vec2(0.5);',
+        '  uv.y *= -1.0;',
+        '  uv = rotate(uv, -angle + (noiseAngle * 0.5));',
         '',
         '  /* Texture-space UV for color patterns */',
         '  vec2 tuv = vScreenPos;',
@@ -1888,12 +1910,12 @@
         '    step(h, progress));',
         '  vec3 color = col;',
         '',
-        '  /* Soft circle shape -- no sdRoundBox, no ovals */',
-        '  float dist = length(uv);',
-        '  float circle = smoothstep(0.5, 0.2, dist);',
+        '  /* sdRoundBox dash shape (original: vec2(0.5, 0.2) = wide rect, 0.25 corner) */',
+        '  float rounded = sdRoundBox(uv, vec2(0.5, 0.2), vec4(0.25));',
+        '  rounded = smoothstep(0.1, 0.0, rounded);',
         '',
-        '  /* Alpha: circle mask * scale fade */',
-        '  float a = uAlpha * circle * smoothstep(0.1, 0.2, vScale);',
+        '  /* Alpha: dash mask * scale fade (original thresholds) */',
+        '  float a = uAlpha * rounded * smoothstep(0.14, 0.25, vScale);',
         '',
         '  if (a < 0.01) {',
         '    discard;',
@@ -1905,13 +1927,26 @@
         '}'
       ].join('\n');
 
+      /* -- Debug: writes to the hero terminal div -- */
+      function debugMsg(msg) { window._pDbg(msg); }
+
+      canvas.addEventListener('webglcontextlost', function(e) {
+        debugMsg('CONTEXT LOST');
+        e.preventDefault();
+      });
+
       /* -- Shader compilation helper -- */
       function createShader(type, src) {
         var s = gl.createShader(type);
         gl.shaderSource(s, src);
         gl.compileShader(s);
         if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-          console.error('[particles] Shader error:', gl.getShaderInfoLog(s));
+          var err = gl.getShaderInfoLog(s);
+          var label = (type === gl.VERTEX_SHADER) ? 'VERT' : 'FRAG';
+          debugMsg(label + ' COMPILE FAIL: ' + err);
+        } else {
+          var label = (type === gl.VERTEX_SHADER) ? 'VERT' : 'FRAG';
+          debugMsg(label + ' compiled OK');
         }
         return s;
       }
@@ -1945,7 +1980,7 @@
         gl.uniform3f(uColor3, COLOR3[0], COLOR3[1], COLOR3[2]);
         gl.uniform1f(uPixelRatio, pixelRatio);
         gl.uniform1f(uParticleScale, PARTICLE_SCALE);
-        gl.uniform1f(uAlpha, 0.7);
+        gl.uniform1f(uAlpha, 1.0); /* original: uAlpha = 1 */
         gl.uniform2f(uRingPos, -99.0, -99.0);
         gl.uniform2f(uRez, canvas.width, canvas.height);
 
@@ -2038,6 +2073,9 @@
         var minDist = linearMap(DENSITY, 0, 300, 10, 2);
         var maxDist = linearMap(DENSITY, 0, 300, 11, 3);
         var raw = poissonDisk(pdsSize, pdsSize, minDist, maxDist);
+        /* Cap particle count to prevent GPU context loss */
+        var MAX_PARTICLES = 6000;
+        if (raw.length > MAX_PARTICLES) raw = raw.slice(0, MAX_PARTICLES);
         var half = pdsSize / 2;
         for (var i = 0; i < raw.length; i++) {
           /* Center and normalize to [-1..1] (original: *(1/250)) */
@@ -2172,106 +2210,138 @@
       /* Position accumulation with 0.8 decay and 0.25 blend               */
       /* ------------------------------------------------------------------ */
       function simulate() {
-        time += 0.016;
+        time += 0.009; /* global tick */
 
-        smoothMX += (mouseNX - smoothMX) * 0.06;
-        smoothMY += (mouseNY - smoothMY) * 0.06;
+        /* When mouse is active, smooth toward cursor position.
+           When idle, the ring drifts around a default center (0, 0). */
+        var simTime = time * 0.5;
+        if (mouseActive) {
+          smoothMX += (mouseNX - smoothMX) * 0.008;
+          smoothMY += (mouseNY - smoothMY) * 0.008;
+        } else {
+          /* Idle: wander slowly around center */
+          var idleX = simplex3D(simTime * 0.08, 5.5, 0) * 0.3;
+          var idleY = simplex3D(5.5, simTime * 0.08, 0) * 0.2;
+          smoothMX += (idleX - smoothMX) * 0.004;
+          smoothMY += (idleY - smoothMY) * 0.004;
+        }
 
-        var mouseOnPage = (mouseNX > -90);
-        var hoverTarget = mouseOnPage ? 1.0 : 0.0;
-        hoverProgress += (hoverTarget - hoverProgress) * 0.12;
+        var hoverTarget = mouseActive ? 1.0 : 0.7; /* idle: ring stays at 70% strength */
+        hoverProgress += (hoverTarget - hoverProgress) * 0.01;
 
-        var simTime = time * 0.5; /* line 4410: time = uTime * .5 */
-
-        /* Ring parameters (original defaults from line 4149) */
-        var ringRadius = 0.2;
-        var ringWidth = 0.05;
-        var ringWidth2 = 0.015;
+        /* Ring size breathes unpredictably: layered noise cycles at different speeds */
+        var breathe = simplex3D(simTime * 0.45, 7.7, 0) * 0.22
+                    + simplex3D(simTime * 0.2, 2.1, 0) * 0.14
+                    + simplex3D(simTime * 0.08, 13.9, 0) * 0.10;
+        var ringRadius = Math.max(0.12, 0.45 + breathe);
+        var ringWidth = 0.12 + Math.max(breathe, 0) * 0.3;
+        var ringWidth2 = 0.05;
         var ringDisp = 0.15;
+
+        /* Ring center drifts organically around the cursor.
+           In the original, this emergence comes from 65k particles + GPGPU feedback;
+           with fewer particles we synthesize it with noise on the ring center. */
+        /* Two noise layers: fast subtle + slow wide drift */
+        var ringOffX = simplex3D(simTime * 0.2, 3.14, 0) * 0.14
+                     + simplex3D(simTime * 0.07, 11.3, 0) * 0.06;
+        var ringOffY = simplex3D(3.14, simTime * 0.2, 0) * 0.14
+                     + simplex3D(11.3, simTime * 0.07, 0) * 0.06;
+        var ringCX = smoothMX + ringOffX;
+        var ringCY = smoothMY + ringOffY;
+
+        /* Spatial early-exit threshold: particles beyond this skip ring math */
+        var farThresh = ringRadius + ringWidth + 0.2 + 0.12; /* margin for ring drift */
 
         for (var i = 0; i < particles.length; i++) {
           var p = particles[i];
-
-          /* line 4406-4407: read previous state */
           var scale = p.scale;
           var velocity = p.velocity;
-
-          /* line 4411: curentPos = refPos (reference position) */
           var cpX = p.refX;
           var cpY = p.refY;
+          var posX = p.x * 0.88;
+          var posY = p.y * 0.88;
 
-          /* line 4413-4414: pos = pFrame.xy * 0.8 */
-          /* Original stores FINALPOS in pFrame.xy (line 4473), not raw displacement */
-          /* Reading finalPos back and decaying creates the feedback loop */
-          var posX = p.x * 0.8;
-          var posY = p.y * 0.8;
+          /* Distance from refPos to drifting ring center */
+          var dx = cpX - ringCX;
+          var dy = cpY - ringCY;
+          var distSq = dx * dx + dy * dy;
 
-          /* Per-particle ring radius jitter: breaks the perfect circle */
-          /* seed offsets radius, seed2 offsets width -- each particle has unique ring response */
-          var pRingR = ringRadius + (p.seed - 0.5) * 0.14;
-          var pRingW = ringWidth * (0.7 + p.seed2 * 0.6);
-
-          /* line 4416: distance from refPos to cursor */
-          var dx = cpX - smoothMX;
-          var dy = cpY - smoothMY;
-          var dist = Math.sqrt(dx * dx + dy * dy);
-
-          /* line 4417-4418: noisy distance for organic ring edge */
-          /* Perturb position with noise before measuring distance (both axes) */
-          var noiseX = simplex3D(cpX * 0.2 + 18.49, cpY * 0.2 + 72.97, simTime * 0.5);
-          var noiseY = simplex3D(cpX * 0.2 + 55.32, cpY * 0.2 + 13.81, simTime * 0.5);
-          /* Noise perturbation on distance measurement */
-          var noisyX = cpX + noiseX * 0.06;
-          var noisyY = cpY + noiseY * 0.06;
-          var dist1 = Math.sqrt(
-            (noisyX - smoothMX) * (noisyX - smoothMX) +
-            (noisyY - smoothMY) * (noisyY - smoothMY)
-          );
-
-          /* lines 4421-4423: ring band detection (per-particle jittered radius + width) */
-          var t = sStep(pRingR - pRingW * 2, pRingR, dist)
-                - sStep(pRingR, pRingR + pRingW, dist1);
-          var t2 = sStep(pRingR - ringWidth2 * 2, pRingR, dist)
-                 - sStep(pRingR, pRingR + ringWidth2, dist1);
-          var t3 = sStep(pRingR + ringWidth2, pRingR, dist);
-
-          /* lines 4425-4426: power shaping */
-          t = t * t;                                     /* pow(t, 2) */
-          t2 = t2 * t2 * t2;                             /* pow(t2, 3) */
-
-          /* lines 4428-4430: composite ring scale */
-          t += t2 * 3.0;
-          t += t3 * 0.4;
-          t += simplex3D(cpX * 30 + 11.49, cpY * 30 + 12.97, simTime * 0.5) * t3 * 0.5;
-
-          /* lines 4432-4433: ambient scale noise (always on, not hover-gated) */
+          /* Ambient scale noise (always computed, drives base visibility) */
           var nS = simplex3D(cpX * 2 + 18.49, cpY * 2 + 72.97, simTime * 0.5);
-          t += Math.pow((nS + 1.5) * 0.5, 2) * 0.6;
+          var tAmbient = Math.pow((nS + 1.5) * 0.5, 2) * 0.4;
 
-          /* Gate ring bands by hover (only ring displacement + ring scale, not ambient) */
-          var tAmbient = Math.pow((nS + 1.5) * 0.5, 2) * 0.6;
-          var tFinal = (t - tAmbient) * hoverProgress + tAmbient;
-
-          /* lines 4436-4448: compute noise displacement (disp) */
-          /* Mid-scale noise */
+          /* Mid-scale displacement noise (always computed, drives gentle drift) */
           var dispX = simplex3D(cpX * 4 + 88.494, cpY * 4 + 32.44, simTime * 0.35) * 0.03;
           var dispY = simplex3D(cpX * 4 + 50.904, cpY * 4 + 120.95, simTime * 0.35) * 0.03;
-          /* Close-scale noise */
-          dispX += simplex3D(cpX * 20 + 18.49, cpY * 20 + 72.97, simTime * 0.5) * 0.005;
-          dispY += simplex3D(cpX * 20 + 50.90, cpY * 20 + 120.95, simTime * 0.5) * 0.005;
-          /* lines 4452-4453: sin/cos wave, damped near cursor */
-          var distClamp = Math.min(Math.max(dist, 0), 1);
-          dispX += Math.sin(p.refX * 20 + simTime * 4) * 0.02 * distClamp;
-          dispY += Math.cos(p.refY * 20 + simTime * 3) * 0.02 * distClamp;
 
-          /* line 4455: ring displacement into accumulated pos */
-          /* pos -= (uRingPos - (curentPos + disp)) * pow(t2, .75) * ringDisp */
-          var t2_75 = Math.pow(Math.max(t2, 0), 0.75);
-          posX -= (smoothMX - (cpX + dispX)) * t2_75 * ringDisp * hoverProgress;
-          posY -= (smoothMY - (cpY + dispY)) * t2_75 * ringDisp * hoverProgress;
+          var tFinal;
+
+          if (distSq > farThresh * farThresh) {
+            /* FAR PATH: only ambient (ring terms all zero at this distance) */
+            tFinal = tAmbient;
+
+            /* Sin/cos wave (damped by dist, but dist > farThresh so distClamp = 1) */
+            dispX += Math.sin(p.refX * 20 + simTime * 4) * 0.02;
+            dispY += Math.cos(p.refY * 20 + simTime * 3) * 0.02;
+          } else {
+            /* NEAR PATH: full ring calculation (exact original lines 4416-4455) */
+            var dist = Math.sqrt(distSq);
+
+            /* Noisy distance (single scalar noise at 0.005, measured to drifting ring center) */
+            var noise0 = simplex3D(cpX * 0.2 + 18.49, cpY * 0.2 + 72.97, simTime * 0.5);
+            var noisyX = cpX + noise0 * 0.005;
+            var noisyY = cpY + noise0 * 0.005;
+            var dist1 = Math.sqrt(
+              (noisyX - ringCX) * (noisyX - ringCX) +
+              (noisyY - ringCY) * (noisyY - ringCY)
+            );
+
+            /* Per-particle ring radius distortion: breaks the perfect circle.
+               Slow spatial noise warps the ring boundary into an organic blob. */
+            /* Two spatial scales: broad warping + fine-grain irregularity */
+            var rNoise = simplex3D(cpX * 2 + simTime * 0.15, cpY * 2 + simTime * 0.1, 5.7) * 0.06
+                       + simplex3D(cpX * 6 + simTime * 0.1, cpY * 6 - simTime * 0.08, 2.3) * 0.03;
+            var rR = ringRadius + rNoise;
+            var rW = ringWidth;
+            var rW2 = ringWidth2;
+
+            /* Ring band detection (with per-particle distorted radius) */
+            var t = sStep(rR - rW * 3, rR, dist)
+                  - sStep(rR, rR + rW * 1.5, dist1);
+            var t2 = sStep(rR - rW2 * 3, rR, dist)
+                   - sStep(rR, rR + rW2 * 1.5, dist1);
+            var t3 = sStep(rR + rW2, rR, dist);
+
+            t = t * t;
+            t2 = t2 * t2 * t2;
+
+            /* Reduced ring scale multipliers (less contrast vs background) */
+            t += t2 * 1.5;
+            t += t3 * 0.25;
+            t += simplex3D(cpX * 30 + 11.49, cpY * 30 + 12.97, simTime * 0.5) * t3 * 0.3;
+
+            t += tAmbient;
+
+            /* Gate ring contribution by hover state */
+            tFinal = (t - tAmbient) * hoverProgress + tAmbient;
+
+            /* Close-scale noise (only for near particles) */
+            dispX += simplex3D(cpX * 20 + 18.49, cpY * 20 + 72.97, simTime * 0.5) * 0.005;
+            dispY += simplex3D(cpX * 20 + 50.90, cpY * 20 + 120.95, simTime * 0.5) * 0.005;
+
+            /* Sin/cos wave, damped near cursor */
+            var distClamp = Math.min(Math.max(dist, 0), 1);
+            dispX += Math.sin(p.refX * 20 + simTime * 4) * 0.02 * distClamp;
+            dispY += Math.cos(p.refY * 20 + simTime * 3) * 0.02 * distClamp;
+
+            /* Ring displacement (exact original, NO hoverProgress gating) */
+            var t2_75 = Math.pow(Math.max(t2, 0), 0.75);
+            posX -= (smoothMX - (cpX + dispX)) * t2_75 * ringDisp;
+            posY -= (smoothMY - (cpY + dispY)) * t2_75 * ringDisp;
+          }
 
           /* lines 4462-4464: scale smoothing */
-          var scaleDiff = (tFinal - scale) * 0.2;
+          var scaleDiff = (tFinal - scale) * 0.03;
           scale += scaleDiff;
 
           /* line 4468: finalPos = curentPos + disp + (pos * .25) */
@@ -2345,28 +2415,35 @@
         var h = window.innerHeight;
         mouseNX = (e.clientX / w * 2 - 1) * (w / h);
         mouseNY = -(e.clientY / h * 2 - 1);
+        mouseActive = true;
       });
       document.addEventListener('mouseleave', function() {
-        mouseNX = -99;
-        mouseNY = -99;
+        mouseActive = false;
       });
       document.addEventListener('touchmove', function(e) {
         var w = window.innerWidth;
         var h = window.innerHeight;
         mouseNX = (e.touches[0].clientX / w * 2 - 1) * (w / h);
         mouseNY = -(e.touches[0].clientY / h * 2 - 1);
+        mouseActive = true;
       }, { passive: true });
       document.addEventListener('touchend', function() {
-        mouseNX = -99;
-        mouseNY = -99;
+        mouseActive = false;
       }, { passive: true });
 
       /* -- Boot -- */
+      debugMsg('WebGL context: ' + (gl ? 'OK' : 'NONE'));
       initGL();
-      if (!program || !gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      if (!program || !gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        debugMsg('Program LINK FAIL: ' + (program ? gl.getProgramInfoLog(program) : 'null program'));
+        return;
+      }
+      debugMsg('Program linked OK');
       resize();
+      debugMsg('Booted: ' + particles.length + ' particles, scale=' + PARTICLE_SCALE + ', aspect=' + aspect.toFixed(2));
       render();
       window.addEventListener('resize', resize);
+    } catch(e) { window._pDbg('CRASH: ' + e.message + ' @ line ' + (e.stack || '').split('\n')[1]); }
     })();
 
     /* ===== NAV SCROLL STATE ===== */
