@@ -2132,8 +2132,8 @@
           /* Scale x by aspect so particles fill the viewport width */
           nx *= aspect;
           particles.push({
-            x: nx, y: ny,
             refX: nx, refY: ny,
+            dx: 0, dy: 0, /* accumulated displacement (original: pFrame.xy) */
             scale: 0,
             velocity: 0,
             /* Per-particle seeds for lifecycle (original: hash of texCoord) */
@@ -2286,9 +2286,10 @@
           var cpX = p.refX;
           var cpY = p.refY;
 
-          /* line 4413-4414: pos = pFrame.xy * 0.8 (decay accumulated state) */
-          var posX = p.x * 0.8;
-          var posY = p.y * 0.8;
+          /* line 4413-4414: pos = pFrame.xy * 0.8 (decay accumulated displacement) */
+          /* Original stores raw displacement in pFrame.xy, NOT finalPos */
+          var posX = p.dx * 0.8;
+          var posY = p.dy * 0.8;
 
           /* Per-particle ring radius jitter: breaks the perfect circle */
           var pRingR = ringRadius + (p.seed - 0.5) * 0.06;
@@ -2345,6 +2346,21 @@
           posX -= (smoothMX - (cpX + dispX)) * t2_75 * ringDisp * hoverProgress;
           posY -= (smoothMY - (cpY + dispY)) * t2_75 * ringDisp * hoverProgress;
 
+          /* Broad gravitational-lens push: displaces particles within cursor vicinity */
+          /* Creates the "space-time fabric warp" effect -- smooth radial push outward */
+          if (dist < 0.35 && hoverProgress > 0.01) {
+            var lensFalloff = 1.0 - sStep(0.02, 0.35, dist);
+            var pushStr = lensFalloff * 0.12 * hoverProgress;
+            var invD = 1.0 / (dist + 0.01);
+            posX += dx * invD * pushStr;
+            posY += dy * invD * pushStr;
+          }
+
+          /* Store raw displacement (original GPGPU stores pos.xy, NOT finalPos) */
+          /* This enables proper accumulation: steady-state = push / (1 - 0.8) = 5x */
+          p.dx = posX;
+          p.dy = posY;
+
           /* lines 4462-4464: scale smoothing */
           var scaleDiff = (tFinal - scale) * 0.2;
           scale += scaleDiff;
@@ -2358,15 +2374,12 @@
           velocity *= 0.5;
           velocity += scale * 0.25;
 
-          /* Store: p.x/p.y = finalPos (read back as pFrame.xy next frame) */
-          p.x = finalX;
-          p.y = finalY;
           p.scale = scale;
           p.velocity = velocity;
 
           var j = i * 4;
-          posArr[j]     = p.x;
-          posArr[j + 1] = p.y;
+          posArr[j]     = finalX;
+          posArr[j + 1] = finalY;
           posArr[j + 2] = p.scale;
           posArr[j + 3] = p.velocity;
         }
