@@ -2475,8 +2475,10 @@
     })();
 
 
-    /* ===== SCROLL PARALLAX ===== */
+    /* ===== SCROLL PARALLAX (desktop only) ===== */
     (function() {
+      if (window.innerWidth < 768) return; /* disable on mobile -- causes overlap */
+
       var PARALLAX_SPEED = -0.06;
       var selectors = [
         '.hero-text',
@@ -2500,17 +2502,28 @@
       selectors.forEach(function(sel) {
         var els = document.querySelectorAll(sel);
         els.forEach(function(el) {
-          items.push({ el: el, speed: PARALLAX_SPEED });
+          items.push({ el: el, top: 0 });
         });
+      });
+
+      /* Cache initial offsets after layout settles */
+      requestAnimationFrame(function() {
+        var scrollY = window.scrollY;
+        for (var i = 0; i < items.length; i++) {
+          items[i].top = items[i].el.getBoundingClientRect().top + scrollY;
+        }
       });
 
       function onScroll() {
         var scrollY = window.scrollY;
+        var vh = window.innerHeight;
         for (var i = 0; i < items.length; i++) {
           var it = items[i];
           var rect = it.el.getBoundingClientRect();
-          if (rect.bottom < -300 || rect.top > window.innerHeight + 300) continue;
-          var offset = scrollY * it.speed;
+          if (rect.bottom < -300 || rect.top > vh + 300) continue;
+          /* Use relative offset from element's natural position, not absolute scrollY */
+          var relScroll = scrollY - it.top + vh;
+          var offset = relScroll * PARALLAX_SPEED;
           it.el.style.transform = 'translateY(' + offset + 'px)';
         }
       }
