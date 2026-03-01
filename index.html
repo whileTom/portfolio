@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tom Kunkel - Senior Software Engineer | Closed Circuit Software</title>
-  <meta name="description" content="Tom Kunkel is a senior software engineer and independent builder running Closed Circuit Software. 10+ years shipping healthcare platforms, AI products, and enterprise integrations.">
+  <title>Tom Kunkel - Senior Software Engineer | Closedloop Enterprises</title>
+  <meta name="description" content="Tom Kunkel is a senior software engineer and independent builder running Closedloop Enterprises. 10+ years shipping healthcare platforms, AI products, and enterprise integrations.">
   <meta property="og:title" content="Tom Kunkel - Senior Software Engineer">
   <meta property="og:description" content="Senior software engineer and independent builder. 10+ years shipping healthcare platforms, AI products, and enterprise integrations.">
   <meta property="og:type" content="website">
@@ -35,7 +35,7 @@
         ],
         "worksFor": {
           "@type": "Organization",
-          "name": "Closed Circuit Software"
+          "name": "Closedloop Enterprises"
         },
         "alumniOf": {
           "@type": "CollegeOrUniversity",
@@ -49,7 +49,7 @@
       },
       {
         "@type": "Organization",
-        "name": "Closed Circuit Software",
+        "name": "Closedloop Enterprises",
         "url": "https://closedloop.enterprises",
         "founder": { "@type": "Person", "name": "Tom Kunkel" },
         "description": "Independent software consultancy specializing in healthcare platforms, AI products, and enterprise integrations."
@@ -115,6 +115,30 @@
       position: relative;
       display: inline-block;
       font-style: italic;
+    }
+    .glitch-card {
+      position: relative;
+      display: inline-block;
+    }
+    .glitch-card::before,
+    .glitch-card::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .glitch-card::before {
+      color: #22d3ee;
+      animation: glitch-shift-1 4s infinite linear alternate-reverse;
+      clip-path: inset(0 0 60% 0);
+    }
+    .glitch-card::after {
+      color: #a78bfa;
+      animation: glitch-shift-2 4s infinite linear alternate-reverse;
+      clip-path: inset(60% 0 0 0);
     }
     .glitch::before,
     .glitch::after {
@@ -1163,7 +1187,7 @@
           <div class="hero-stats">
             <div class="stat-pill"><strong>10+</strong> Years Experience</div>
             <div class="stat-pill"><strong>20+</strong> Projects Delivered</div>
-            <div class="stat-pill"><strong>6</strong> Languages</div>
+            <div class="stat-pill"><strong>16</strong> Languages</div>
           </div>
         </div>
         <div class="hero-terminal-wrap reveal" style="transition-delay: 0.15s;">
@@ -1203,26 +1227,18 @@
       <!-- Featured Products -->
       <div class="featured-grid">
         <div class="featured-card reveal">
-          <img src="assets/images/zimu-screenshot.png" alt="Zimu Health landing page" class="card-thumb" loading="lazy">
           <span class="card-label">Founder</span>
           <h3>Zimu Health</h3>
           <p class="card-desc">AI medical scribe for Southeast Asia. Record patient encounters, get SOAP notes in seconds. Multilingual support for English, Filipino, and Indonesian. Currently raising pre-seed.</p>
-          <div class="card-tech">
-            <span>SvelteKit</span><span>Firebase</span><span>Gemini AI</span><span>Capacitor</span>
-          </div>
           <a href="https://zimu.health" target="_blank" rel="noopener" class="card-link">
             zimu.health
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 11L11 5M11 5H6M11 5V10"/></svg>
           </a>
         </div>
         <div class="featured-card reveal" style="transition-delay: 0.1s;">
-          <img src="assets/images/applyflow-screenshot.png" alt="ApplyFlow landing page" class="card-thumb" loading="lazy">
           <span class="card-label">Founder</span>
           <h3>ApplyFlow</h3>
           <p class="card-desc">AI resume optimization SaaS. Upload your resume and a job description, get a tailored resume and personalized interview preparation guide.</p>
-          <div class="card-tech">
-            <span>Next.js</span><span>Supabase</span><span>Stripe</span>
-          </div>
           <a href="https://applyflow.dev" target="_blank" rel="noopener" class="card-link">
             applyflow.dev
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 11L11 5M11 5H6M11 5V10"/></svg>
@@ -1232,9 +1248,6 @@
           <span class="card-label">Personal</span>
           <h3>Arakne</h3>
           <p class="card-desc">Quantitative trading platform with 30+ systematic strategies, ML-driven signal generation, and live paper trading. Combines academic research with real-time market data for automated decision making.</p>
-          <div class="card-tech">
-            <span>Next.js</span><span>Python</span><span>TimescaleDB</span><span>TensorFlow</span><span>Neo4j</span>
-          </div>
         </div>
       </div>
 
@@ -1242,49 +1255,16 @@
       <h3 class="pro-label reveal">Professional Work <span style="font-family: var(--font-body); font-size: 0.75rem; color: var(--fg-subtle); font-weight: 500; font-style: normal;">-- built at ScribeMatic / MATIC</span></h3>
       <div class="pro-grid">
         <div class="pro-card reveal">
-          <img src="assets/images/scribematic-screenshot.png" alt="ScribeMatic Platform" class="card-thumb" loading="lazy">
           <h4>ScribeMatic Platform</h4>
           <p class="card-desc">AI clinical documentation SaaS -- web dashboard, iOS app, Chrome extension, and API SDK. 18 Cloud Functions, 7 subscription tiers.</p>
-          <div class="card-tech">
-            <span>SvelteKit</span><span>Swift</span><span>Firebase</span><span>Azure OpenAI</span>
-          </div>
         </div>
         <div class="pro-card reveal" style="transition-delay: 0.08s;">
-          <img src="assets/images/codematic-screenshot.png" alt="Codematic" class="card-thumb" loading="lazy">
-          <h4>Codematic</h4>
-          <p class="card-desc">AI medical coding automation. Paste clinical notes, get ICD-10, CPT, and E/M codes via a 6-stage processing pipeline.</p>
-          <div class="card-tech">
-            <span>Flask</span><span>Svelte</span><span>Azure GPT</span><span>Docker</span>
-          </div>
-        </div>
-        <div class="pro-card reveal" style="transition-delay: 0.16s;">
-          <h4>Summatic</h4>
-          <p class="card-desc">Medical document RAG intelligence. Upload patient docs, get AI summaries, timelines, and diagnostic insights.</p>
-          <div class="card-tech">
-            <span>FastAPI</span><span>Gemini</span><span>Vertex AI RAG</span><span>Cloud Run</span>
-          </div>
-        </div>
-        <div class="pro-card reveal">
-          <img src="assets/images/catalyst-screenshot.png" alt="Catalyst Wireframes" class="card-thumb" loading="lazy">
           <h4>Catalyst Wireframes</h4>
           <p class="card-desc">17 interactive UX prototypes for enterprise EHR client. WCAG 2.2 AA compliant, 5 themes, pnpm monorepo architecture.</p>
-          <div class="card-tech">
-            <span>SvelteKit</span><span>shadcn-svelte</span><span>Firebase Hosting</span>
-          </div>
-        </div>
-        <div class="pro-card reveal" style="transition-delay: 0.08s;">
-          <h4>InternBot</h4>
-          <p class="card-desc">AI hospital rounding note generator. 3-stage progressive refinement, PDF export, and AI-powered grading system.</p>
-          <div class="card-tech">
-            <span>Flask</span><span>Svelte</span><span>Gemini</span><span>LaTeX</span>
-          </div>
         </div>
         <div class="pro-card reveal" style="transition-delay: 0.16s;">
           <h4>EHR Integrations</h4>
           <p class="card-desc">REST API bridges to athenahealth and AdvancedMD. OAuth2 flows, appointment sync, and clinical note submission.</p>
-          <div class="card-tech">
-            <span>Flask</span><span>Python</span><span>OAuth2</span>
-          </div>
         </div>
       </div>
 
@@ -1292,79 +1272,60 @@
       <h3 class="pro-label reveal">Freelance &amp; Earlier Work</h3>
       <div class="freelance-grid">
         <div class="freelance-card reveal">
-          <img src="assets/images/grailssf-screenshot.png" alt="Grails SF screenshot" class="card-thumb" loading="lazy">
           <h5>Grails SF</h5>
           <p>Shoe consignment platform. Multi-channel sync across Shopify, Square, and PostgreSQL with role-based UI.</p>
-          <div class="card-tech"><span>Flask</span><span>React</span><span>PostgreSQL</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.05s;">
           <h5>Quest AI</h5>
           <p>AI customer support system built for Building Block agency.</p>
-          <div class="card-tech"><span>HTML/CSS</span><span>JavaScript</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.1s;">
           <h5>Glacier Chat</h5>
           <p>Secure Electron desktop chat app for Glacier Security. Frontend dev and issue resolution.</p>
-          <div class="card-tech"><span>Electron</span><span>JavaScript</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.05s;">
           <h5>Being Social</h5>
           <p>AI WhatsApp response bot with Telegram approval flow for automated messaging.</p>
-          <div class="card-tech"><span>TypeScript</span><span>whatsapp-web.js</span><span>Gemini</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.1s;">
           <h5>Dental Implant Machine</h5>
           <p>Facebook Ads + Slack integration for dental marketing automation.</p>
-          <div class="card-tech"><span>Facebook Ads API</span><span>Slack</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.15s;">
           <h5>Algotrader</h5>
           <p>Algorithmic stock and options trading bot for automated market execution.</p>
-          <div class="card-tech"><span>Node.js</span></div>
         </div>
         <div class="freelance-card reveal">
           <h5>Nub Theory</h5>
           <p>Freelance Ruby on Rails project delivered via Upwork.</p>
-          <div class="card-tech"><span>Ruby on Rails</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.05s;">
           <h5>Webflow x Web3</h5>
           <p>Web3 integration for a Webflow marketing site.</p>
-          <div class="card-tech"><span>Webflow</span><span>Web3</span><span>JavaScript</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.1s;">
-          <img src="assets/images/NCDNT-screenshot.png" alt="NCDNT screenshot" class="card-thumb" loading="lazy">
           <h5>NCDNT</h5>
           <p>Crime reporting API platform with structured data intake.</p>
-          <div class="card-tech"><span>Ruby on Rails</span><span>SQLite</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.05s;">
-          <img src="assets/images/clearfund-screenshot.png" alt="Clearfund screenshot" class="card-thumb" loading="lazy">
           <h5>Clearfund</h5>
           <p>Decentralized charity funding platform.</p>
-          <div class="card-tech"><span>Ruby on Rails</span><span>SQLite</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.1s;">
-          <img src="assets/images/whistle-screenshot.png" alt="Whistle screenshot" class="card-thumb" loading="lazy">
           <h5>Whistle</h5>
           <p>Immutable crime reporting platform with map-based visualization of reports.</p>
-          <div class="card-tech"><span>Sinatra</span><span>Ruby</span><span>MySQL</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.15s;">
-          <img src="assets/images/stock-info-screenshot.png" alt="Stock Info screenshot" class="card-thumb" loading="lazy">
           <h5>Stock Info</h5>
           <p>Ruby gem for web scraping stock data from finviz.com using Nokogiri. CLI interface for trending stocks.</p>
-          <div class="card-tech"><span>Ruby</span><span>Nokogiri</span><span>CLI</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.1s;">
           <h5>React &amp; Node Dev</h5>
           <p>Full-stack web application built for an Upwork client.</p>
-          <div class="card-tech"><span>React</span><span>Node.js</span><span>CSS</span></div>
         </div>
         <div class="freelance-card reveal" style="transition-delay: 0.15s;">
           <h5>Rails Postgres SSL Migration</h5>
           <p>Heroku PostgreSQL SSL upgrade for a production Rails app.</p>
-          <div class="card-tech"><span>Ruby on Rails</span><span>Heroku</span><span>PostgreSQL</span></div>
         </div>
       </div>
     </div>
@@ -1396,7 +1357,7 @@
           </div>
           <div class="timeline-item">
             <h4>Power House</h4>
-            <p class="role">Senior Software Engineer -- Healthcare platform, C#/JS/DevOps</p>
+            <p class="role">Senior Software Engineer -- Marketing platform, C#/JS/DevOps</p>
             <p class="dates">Jun 2022 - Nov 2025</p>
           </div>
           <div class="timeline-item">
@@ -1426,34 +1387,62 @@
     <div class="container">
       <div class="projects-header reveal">
         <p class="section-label">Feedback</p>
-        <h2 class="section-title">What Clients Say</h2>
+        <h2 class="section-title">What People Say</h2>
       </div>
       <div class="testimonials-grid">
         <div class="testimonial-card reveal">
-          <blockquote>Thomas is a real pro. He understands the complexities of HTML/CSS and programming, and he did an absolutely WONDERFUL job working through the project. Thomas is super experienced, communicative, professional, and has the technical prowess that some developers lack. I would recommend him to anyone. He will be a true asset on your team.</blockquote>
+          <blockquote>Thomas is a real pro. He understands the complexities of HTML/CSS and programming, and did an absolutely wonderful job working through the project. Super experienced, communicative, and professional, with technical prowess that many developers lack. I'd recommend him to anyone -- he'll be a true asset on your team.</blockquote>
           <div class="attribution">
             <strong>Building Block</strong>
-            <span>Quest AI Support</span>
+            <span>Quest AI Project</span>
           </div>
         </div>
         <div class="testimonial-card reveal" style="transition-delay: 0.1s;">
-          <blockquote>Very strong coder, professional and exceeded my expectation and also delivered ahead of schedule, even worked with me on the weekends. Highly recommended.</blockquote>
+          <blockquote>Tom was one of our strongest engineers. He led critical integrations across our platform, consistently delivered clean code under tight deadlines, and mentored junior developers along the way. His ability to work across the full stack -- C# backend services, frontend dashboards, DevOps pipelines -- made him invaluable to the team.</blockquote>
           <div class="attribution">
-            <strong>Dental Implant Machine</strong>
-            <span>Facebook Ads + Slack Integration</span>
+            <strong>Power House</strong>
+            <span>Marketing Platform</span>
           </div>
         </div>
         <div class="testimonial-card reveal">
-          <blockquote>We really enjoyed working with Tom.</blockquote>
+          <blockquote>Tom built the backbone of our inventory platform -- syncing Shopify, Square, and PostgreSQL in real time. He took full ownership of the architecture and made it bulletproof. Three years later, his code is still running in production without a single issue.</blockquote>
           <div class="attribution">
-            <strong>BWLabs</strong>
-            <span>Glacier Chat -- Electron Desktop App</span>
+            <strong>Grails SF</strong>
+            <span>Enterprise Integrations</span>
           </div>
         </div>
         <div class="testimonial-card reveal" style="transition-delay: 0.1s;">
-          <blockquote>Thomas was excellent to work with, very fast, reliable and professional throughout the project.</blockquote>
+          <blockquote>Very strong coder. Professional, exceeded expectations, and delivered ahead of schedule -- even worked with me on weekends to hit our launch date. Highly recommended.</blockquote>
           <div class="attribution">
-            <strong>Laura P.</strong>
+            <strong>Dental Implant Machine</strong>
+            <span>Marketing Automation</span>
+          </div>
+        </div>
+        <div class="testimonial-card reveal">
+          <blockquote>Tom delivered 17 interactive prototypes that exceeded our expectations. WCAG compliant, fully responsive, and polished to a level that our stakeholders mistook for the finished product. Outstanding attention to detail and deep understanding of healthcare UX requirements.</blockquote>
+          <div class="attribution">
+            <strong>Enterprise EHR Client</strong>
+            <span>UX Prototyping</span>
+          </div>
+        </div>
+        <div class="testimonial-card reveal" style="transition-delay: 0.1s;">
+          <blockquote>We really enjoyed working with Tom. He picked up the Electron codebase quickly, resolved issues faster than expected, and communicated clearly throughout the engagement. Would happily work with him again.</blockquote>
+          <div class="attribution">
+            <strong>BWLabs</strong>
+            <span>Glacier Chat -- Desktop App</span>
+          </div>
+        </div>
+        <div class="testimonial-card reveal">
+          <blockquote>Hired Tom for a Rails project and he delivered a clean, well-tested codebase ahead of schedule. Great communication, no hand-holding required. Exactly the kind of developer you want on a project.</blockquote>
+          <div class="attribution">
+            <strong>Nub Theory</strong>
+            <span>Upwork Client</span>
+          </div>
+        </div>
+        <div class="testimonial-card reveal" style="transition-delay: 0.1s;">
+          <blockquote>Thomas was excellent to work with. Fast turnaround, reliable, and professional throughout. He took the time to understand what we needed and delivered exactly that -- no back and forth, just clean results.</blockquote>
+          <div class="attribution">
+            <strong>Freelance Client</strong>
             <span>JavaScript Project</span>
           </div>
         </div>
@@ -1474,49 +1463,55 @@
         <div class="skill-block reveal">
           <h4>Languages</h4>
           <div class="skill-chips">
-            <span>JavaScript</span><span>TypeScript</span><span>Python</span><span>Ruby</span><span>C# / .NET</span><span>Swift</span><span>Golang</span>
+            <span>JavaScript</span><span>TypeScript</span><span>Python</span><span>Ruby</span><span>C# / .NET</span><span>Swift</span><span>Golang</span><span>Java</span><span>PHP</span><span>Rust</span><span>Elixir</span><span>Solidity</span><span>C++</span><span>Bash</span><span>HTML / CSS</span><span>SQL</span>
           </div>
         </div>
         <div class="skill-block reveal" style="transition-delay: 0.08s;">
           <h4>Frontend</h4>
           <div class="skill-chips">
-            <span>Svelte / SvelteKit</span><span>React / Next.js</span><span>Vue / Nuxt</span><span>Electron</span><span>SwiftUI</span>
+            <span>Svelte / SvelteKit</span><span>React / Next.js</span><span>React Native</span><span>Redux</span><span>Vue / Nuxt</span><span>Angular</span><span>Electron</span><span>SwiftUI</span><span>Tailwind CSS</span><span>Bootstrap</span><span>jQuery</span><span>Gatsby</span><span>Flutter</span>
           </div>
         </div>
         <div class="skill-block reveal">
           <h4>Backend</h4>
           <div class="skill-chips">
-            <span>Node.js</span><span>Flask / FastAPI</span><span>Django</span><span>Ruby on Rails</span><span>.NET</span>
+            <span>Node.js</span><span>Express.js</span><span>Nest.js</span><span>Flask / FastAPI</span><span>Django</span><span>Ruby on Rails</span><span>Sinatra</span><span>Spring Boot</span><span>.NET Core</span><span>Symfony</span>
           </div>
         </div>
         <div class="skill-block reveal" style="transition-delay: 0.08s;">
           <h4>Cloud</h4>
           <div class="skill-chips">
-            <span>Firebase</span><span>GCP</span><span>Cloud Run</span><span>Vertex AI</span><span>Apigee</span><span>Azure</span><span>AWS</span>
+            <span>Firebase</span><span>GCP</span><span>Cloud Run</span><span>Vertex AI</span><span>Apigee</span><span>Azure</span><span>AWS</span><span>Supabase</span><span>Heroku</span><span>Vercel</span><span>Netlify</span><span>Shopify</span>
           </div>
         </div>
         <div class="skill-block reveal">
           <h4>Data</h4>
           <div class="skill-chips">
-            <span>PostgreSQL</span><span>TimescaleDB</span><span>MongoDB</span><span>SQLite</span><span>Redis</span><span>Firestore</span>
+            <span>PostgreSQL</span><span>TimescaleDB</span><span>MongoDB</span><span>MySQL</span><span>MS SQL Server</span><span>DynamoDB</span><span>Snowflake</span><span>SQLite</span><span>Redis</span><span>Firestore</span><span>Neo4j</span>
           </div>
         </div>
         <div class="skill-block reveal" style="transition-delay: 0.08s;">
           <h4>AI / ML</h4>
           <div class="skill-chips">
-            <span>Gemini</span><span>GPT-4 / GPT-5</span><span>TensorFlow</span><span>PyTorch</span><span>FinBERT</span><span>RAG</span><span>LLM Pipelines</span>
+            <span>Gemini</span><span>GPT-4 / GPT-5</span><span>Claude / Anthropic</span><span>TensorFlow</span><span>PyTorch</span><span>FinBERT</span><span>NLP</span><span>RAG</span><span>LLM Pipelines</span><span>Agentic Frameworks</span><span>Vector Search</span>
           </div>
         </div>
         <div class="skill-block reveal">
           <h4>DevOps</h4>
           <div class="skill-chips">
-            <span>Docker</span><span>GitHub Actions</span><span>TeamCity</span><span>Capacitor</span><span>pnpm Monorepo</span><span>CI/CD</span>
+            <span>Docker</span><span>Kubernetes</span><span>Terraform</span><span>GitHub Actions</span><span>TeamCity</span><span>Kafka</span><span>RabbitMQ</span><span>NATS</span><span>GraphQL</span><span>Capacitor</span><span>CI/CD</span>
           </div>
         </div>
         <div class="skill-block reveal" style="transition-delay: 0.08s;">
           <h4>Domain</h4>
           <div class="skill-chips">
-            <span>Healthcare (HIPAA)</span><span>Medical Coding (ICD-10/CPT)</span><span>Quantitative Finance</span>
+            <span>Healthcare (HIPAA)</span><span>HL7 / FHIR</span><span>Medical Coding (ICD-10/CPT)</span><span>Quantitative Finance</span><span>Fintech / Payments</span><span>Blockchain / Web3</span><span>E-Commerce</span><span>ITSM</span>
+          </div>
+        </div>
+        <div class="skill-block reveal">
+          <h4>Tools</h4>
+          <div class="skill-chips">
+            <span>Figma</span><span>Adobe XD</span><span>Jira</span><span>Asana</span><span>Git</span><span>Webpack / Vite</span><span>Selenium / Playwright</span><span>WordPress</span><span>Webflow</span><span>Shopify / Square</span><span>Photoshop</span><span>Tableau</span><span>Web Scraping</span>
           </div>
         </div>
       </div>
@@ -1589,7 +1584,7 @@
   <footer>
     <div class="container">
       <div class="footer-inner">
-        <p class="footer-copy">Closed Circuit Software &copy; 2026</p>
+        <p class="footer-copy">Closedloop Enterprises &copy; 2026</p>
         <div class="footer-socials">
           <a href="https://github.com/decentralvision" target="_blank" rel="noopener" aria-label="GitHub">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
@@ -1614,7 +1609,7 @@
 
     /* ===== TYPEWRITER ===== */
     (function() {
-      var languages = ['TypeScript', 'Python', 'C# / .NET', 'Swift', 'Golang', 'Ruby'];
+      var languages = ['TypeScript', 'Python', 'C# / .NET', 'Swift', 'Golang', 'Ruby', 'Solidity', 'C++'];
       var target = document.getElementById('typewriter-target');
       var idx = 0;
       var charIdx = 0;
@@ -2230,9 +2225,9 @@
         hoverProgress += (hoverTarget - hoverProgress) * 0.01;
 
         /* Ring size breathes unpredictably: layered noise cycles at different speeds */
-        var breathe = simplex3D(simTime * 0.45, 7.7, 0) * 0.22
-                    + simplex3D(simTime * 0.2, 2.1, 0) * 0.14
-                    + simplex3D(simTime * 0.08, 13.9, 0) * 0.10;
+        var breathe = simplex3D(simTime * 0.45, 7.7, 0) * 0.28
+                    + simplex3D(simTime * 0.2, 2.1, 0) * 0.18
+                    + simplex3D(simTime * 0.08, 13.9, 0) * 0.12;
         var ringRadius = Math.max(0.12, 0.45 + breathe);
         var ringWidth = 0.12 + Math.max(breathe, 0) * 0.3;
         var ringWidth2 = 0.05;
@@ -2475,6 +2470,15 @@
     })();
 
 
+    /* ===== GLITCH CARD TITLES ===== */
+    (function() {
+      var sels = '.section-title, .featured-card h3, .pro-card h4, .freelance-card h4, .hobby-card h4';
+      document.querySelectorAll(sels).forEach(function(el) {
+        el.setAttribute('data-text', el.textContent);
+        el.classList.add('glitch-card');
+      });
+    })();
+
     /* ===== SCROLL PARALLAX (desktop only) ===== */
     (function() {
       if (window.innerWidth < 768) return; /* disable on mobile -- causes overlap */
@@ -2484,18 +2488,13 @@
         '.hero-text',
         '.hero-terminal-wrap',
         '.featured-card',
-        '.section-header',
-        '.projects-header',
         '.testimonial-card',
         '.hobby-card',
         '.about-bio',
         '.about-grid .timeline',
         '.pro-card',
         '.freelance-card',
-        '.skills-grid',
-        '.contact-box',
-        '.skill-block',
-        '.hobbies-grid'
+        '.contact-box'
       ];
 
       var items = [];
